@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GPA Calculator</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    /* Custom subtle scrollbar for tables */
+    .custom-scroll::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Main Container -->
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+    <!-- Header -->
+    <header class="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold tracking-wide uppercase mb-2">
+          <span>S1 – S3 Academic Tool</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+          GPA Calculator
+        </h1>
+        <p class="text-sm text-slate-500 mt-1">
+          Track Autumn, Winter, Spring, and Final Year-End GPA with automatic saving.
+        </p>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="btnClearSession"
+          type="button"
+          class="px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors shadow-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          Clear Current Session
+        </button>
+        <button
+          id="btnResetAll"
+          type="button"
+          class="px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition-colors shadow-sm cursor-pointer"
+        >
+          Reset All
+        </button>
+      </div>
+    </header>
+
+    <!-- Top Controls Card -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <!-- NCS Mode Toggle -->
+        <div class="flex items-center justify-between sm:justify-start gap-3">
+          <div>
+            <span class="block text-sm font-semibold text-slate-800">NCS Mode</span>
+            <span class="block text-xs text-slate-500">Elementary Chi (×1), hides CHIS &amp; PTH</span>
+          </div>
+          <button
+            id="toggleNcs"
+            type="button"
+            role="switch"
+            aria-checked="false"
+            class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-slate-200 transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+          >
+            <span
+              id="toggleNcsThumb"
+              class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-0"
+            ></span>
+          </button>
+        </div>
+
+        <div class="hidden sm:block h-8 w-px bg-slate-200"></div>
+
+        <!-- 3rd Language Selector -->
+        <div class="flex items-center justify-between sm:justify-end gap-3">
+          <span class="text-sm font-semibold text-slate-800">3rd Language</span>
+          <div class="inline-flex rounded-xl bg-slate-100 p-1" role="group" aria-label="3rd Language">
+            <button
+              id="btnLangJap"
+              type="button"
+              class="px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all cursor-pointer"
+            >
+              JAP
+            </button>
+            <button
+              id="btnLangFre"
+              type="button"
+              class="px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all cursor-pointer"
+            >
+              FRE
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Phase Tabs -->
+    <nav class="grid grid-cols-4 gap-1.5 sm:gap-2 bg-slate-200/70 p-1.5 rounded-2xl mb-6" aria-label="Session Tabs">
+      <button
+        data-tab="autumn"
+        class="tab-btn py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-center"
+      >
+        Autumn
+      </button>
+      <button
+        data-tab="winter"
+        class="tab-btn py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-center"
+      >
+        Winter
+      </button>
+      <button
+        data-tab="spring"
+        class="tab-btn py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-center"
+      >
+        Spring
+      </button>
+      <button
+        data-tab="final"
+        class="tab-btn py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-center"
+      >
+        Final
+      </button>
+    </nav>
+
+    <!-- Session View (Autumn / Winter / Spring) -->
+    <main id="sessionView" class="space-y-6">
+      <!-- Live Session GPA Summary Card -->
+      <section class="bg-gradient-to-br from-indigo-600 to-violet-700 rounded-2xl p-5 sm:p-6 text-white shadow-md">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p id="sessionTitleLabel" class="text-indigo-100 text-xs sm:text-sm font-medium uppercase tracking-wider">
+              Autumn Session GPA
+            </p>
+            <div class="flex items-baseline gap-2 mt-1">
+              <span id="sessionGpaValue" class="text-4xl sm:text-5xl font-extrabold tracking-tight">—</span>
+              <span class="text-indigo-200 text-sm font-medium">/ 5.00</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+            <div class="bg-white/10 backdrop-blur-sm rounded-xl px-3.5 py-2.5 text-center">
+              <div class="text-[11px] sm:text-xs text-indigo-100 font-medium">Weighted Sum</div>
+              <div id="sessionWeightedSum" class="text-lg sm:text-xl font-bold mt-0.5">0</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-xl px-3.5 py-2.5 text-center">
+              <div class="text-[11px] sm:text-xs text-indigo-100 font-medium">Total Weight</div>
+              <div id="sessionTotalWeight" class="text-lg sm:text-xl font-bold mt-0.5">0</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-xl px-3.5 py-2.5 text-center">
+              <div class="text-[11px] sm:text-xs text-indigo-100 font-medium">Subjects</div>
+              <div id="sessionSubjectsCount" class="text-lg sm:text-xl font-bold mt-0.5">0</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Subject List Card -->
+      <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="px-4 sm:px-6 py-3.5 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Subject &amp; Weight</span>
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Grade</span>
+        </div>
+        <div id="subjectRowsContainer" class="divide-y divide-slate-100">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </section>
+    </main>
+
+    <!-- Final (Year-End) View -->
+    <main id="finalView" class="hidden space-y-6">
+      <!-- Summary Banner -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Autumn GPA</div>
+          <div id="finalAutumnGpa" class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">—</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Winter GPA</div>
+          <div id="finalWinterGpa" class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">—</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Spring GPA</div>
+          <div id="finalSpringGpa" class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">—</div>
+        </div>
+        <div class="bg-gradient-to-br from-indigo-600 to-violet-700 rounded-2xl p-4 text-white shadow-md">
+          <div class="text-xs font-semibold uppercase tracking-wider text-indigo-100">Final Year-End GPA</div>
+          <div id="finalOverallGpa" class="text-2xl sm:text-3xl font-extrabold mt-1">—</div>
+          <div id="finalStatsText" class="text-[11px] text-indigo-100 mt-1">Sum: 0 / Weight: 0</div>
+        </div>
+      </section>
+
+      <!-- Detailed Final Breakdown Table -->
+      <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="px-4 sm:px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Year-End Subject Breakdown</h2>
+            <p class="text-xs text-slate-500">Each subject's mean is calculated across the sessions taken (non-omitted).</p>
+          </div>
+          <span id="finalCountBadge" class="inline-flex items-center self-start sm:self-auto px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700">
+            0 subjects counted
+          </span>
+        </div>
+
+        <div class="overflow-x-auto custom-scroll">
+          <table class="w-full text-left border-collapse min-w-[640px]">
+            <thead>
+              <tr class="bg-slate-50/80 border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <th class="py-3 pl-4 sm:pl-6 pr-3">Subject</th>
+                <th class="py-3 px-2 text-center">Autumn</th>
+                <th class="py-3 px-2 text-center">Winter</th>
+                <th class="py-3 px-2 text-center">Spring</th>
+                <th class="py-3 px-2 text-center">Sessions</th>
+                <th class="py-3 px-2 text-right">Mean</th>
+                <th class="py-3 px-2 text-center">Weight</th>
+                <th class="py-3 pl-2 pr-4 sm:pr-6 text-right">Weighted</th>
+              </tr>
+            </thead>
+            <tbody id="finalTableBody" class="divide-y divide-slate-100 text-sm">
+              <!-- Populated dynamically via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Grade Scale Legend -->
+    <footer class="mt-8 pt-6 border-t border-slate-200/80 text-xs text-slate-500 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span class="font-semibold text-slate-700">Grade Scale:</span>
+        <span>A = 5</span>
+        <span>B = 4</span>
+        <span>C = 3</span>
+        <span>D = 2</span>
+        <span>E = 1</span>
+        <span>F = 0</span>
+        <span>U = 0</span>
+      </div>
+      <div class="text-slate-400">
+        Changes are saved automatically in your browser.
+      </div>
+    </footer>
+  </div>
+
+  <!-- Custom Confirmation Modal (No browser confirm/alert) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-sm w-full p-6 animate-fade-in">
+      <h3 id="modalTitle" class="text-lg font-bold text-slate-900">Confirm Action</h3>
+      <p id="modalMessage" class="text-sm text-slate-600 mt-2">Are you sure?</p>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button
+          id="modalCancelBtn"
+          type="button"
+          class="px-4 py-2 text-sm font-medium rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          id="modalConfirmBtn"
+          type="button"
+          class="px-4 py-2 text-sm font-semibold rounded-xl bg-rose-600 text-white hover:bg-rose-700 transition-colors cursor-pointer shadow-sm"
+        >
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==========================================
+      // 1. CONFIGURATION & CONSTANTS
+      // ==========================================
+      const STORAGE_KEY = 'junior_secondary_gpa_calc_v1';
+
+      const GRADE_OPTIONS = [
+        { value: '', label: 'N/A (Omit)', score: null },
+        { value: 'A', label: 'A — Excellent (5)', score: 5 },
+        { value: 'B', label: 'B — Very Good (4)', score: 4 },
+        { value: 'C', label: 'C — Good (3)', score: 3 },
+        { value: 'D', label: 'D — Fairly Good (2)', score: 2 },
+        { value: 'E', label: 'E — Pass (1)', score: 1 },
+        { value: 'F', label: 'F — Need Great Effort (0)', score: 0 },
+        { value: 'U', label: 'U — Far Below Standard (0)', score: 0 },
+      ];
+
+      const GRADE_SCORE_MAP = {
+        A: 5,
+        B: 4,
+        C: 3,
+        D: 2,
+        E: 1,
+        F: 0,
+        U: 0,
+      };
+
+      // Exact 19 subjects in order (no sub-papers, no STEAM)
+      const BASE_SUBJECTS = [
+        { id: 'bibg', name: 'Bib', weight: 1 },
+        { id: 'chin', name: 'Chi', ncsName: 'Elementary Chi', weight: 3, ncsWeight: 1 },
+        { id: 'engj', name: 'Eng', weight: 3 },
+        { id: 'math', name: 'Math', weight: 3 },
+        { id: 'els', name: 'Elit', weight: 1 },
+        { id: 'chis', name: 'Chis', weight: 1, hideInNcs: true },
+        { id: 'geog', name: 'Geo', weight: 2 },
+        { id: 'hist', name: 'His', weight: 2 },
+        { id: 'ces', name: 'CES', weight: 2 },
+        { id: 'bf', name: 'BF', weight: 1 },
+        { id: 'jphy', name: 'Phy', weight: 2 },
+        { id: 'jchem', name: 'Chem', weight: 2 },
+        { id: 'jbio', name: 'Bio', weight: 2 },
+        { id: 'it', name: 'IT', weight: 1 },
+        { id: 'pth', name: 'Pth', weight: 1, hideInNcs: true },
+        { id: 'lang3', name: 'Jap', weight: 1, isThirdLang: true },
+        { id: 'va', name: 'VA', weight: 1 },
+        { id: 'mus', name: 'Music', weight: 1 },
+        { id: 'pe', name: 'PE', weight: 1 },
+      ];
+
+      const SESSIONS = ['autumn', 'winter', 'spring'];
+
+      // ==========================================
+      // 2. APPLICATION STATE
+      // ==========================================
+      let state = {
+        activeTab: 'autumn', // 'autumn' | 'winter' | 'spring' | 'final'
+        ncsMode: false,
+        thirdLang: 'JAP', // 'JAP' | 'FRE'
+        grades: {
+          autumn: {},
+          winter: {},
+          spring: {},
+        },
+      };
+
+      let pendingModalAction = null;
+
+      // ==========================================
+      // 3. STORAGE HELPERS
+      // ==========================================
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (typeof parsed.ncsMode === 'boolean') state.ncsMode = parsed.ncsMode;
+          if (parsed.thirdLang === 'JAP' || parsed.thirdLang === 'FRE') {
+            state.thirdLang = parsed.thirdLang;
+          }
+          if (['autumn', 'winter', 'spring', 'final'].includes(parsed.activeTab)) {
+            state.activeTab = parsed.activeTab;
+          }
+          if (parsed.grades && typeof parsed.grades === 'object') {
+            SESSIONS.forEach((sess) => {
+              if (parsed.grades[sess] && typeof parsed.grades[sess] === 'object') {
+                state.grades[sess] = parsed.grades[sess];
+              }
+            });
+          }
+        } catch (err) {
+          console.error('Failed to load saved state:', err);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error('Failed to save state:', err);
+        }
+      }
+
+      // ==========================================
+      // 4. SUBJECT & CALCULATION LOGIC
+      // ==========================================
+      function getActiveSubjects() {
+        return BASE_SUBJECTS
+          .filter((subj) => !(state.ncsMode && subj.hideInNcs))
+          .map((subj) => {
+            let displayName = subj.name;
+            let weight = subj.weight;
+
+            if (state.ncsMode && subj.ncsName) {
+              displayName = subj.ncsName;
+              weight = subj.ncsWeight;
+            }
+            if (subj.isThirdLang) {
+              displayName = state.thirdLang;
+            }
+
+            return {
+              id: subj.id,
+              name: displayName,
+              weight: weight,
+            };
+          });
+      }
+
+      function calculateSessionStats(sessionKey) {
+        const subjects = getActiveSubjects();
+        const sessionGrades = state.grades[sessionKey] || {};
+
+        let weightedSum = 0;
+        let totalWeight = 0;
+        let countedSubjects = 0;
+
+        subjects.forEach((subj) => {
+          const grade = sessionGrades[subj.id];
+          if (grade && Object.prototype.hasOwnProperty.call(GRADE_SCORE_MAP, grade)) {
+            const score = GRADE_SCORE_MAP[grade];
+            weightedSum += score * subj.weight;
+            totalWeight += subj.weight;
+            countedSubjects += 1;
+          }
+        });
+
+        const gpa = totalWeight > 0 ? (weightedSum / totalWeight).toFixed(2) : null;
+
+        return {
+          gpa,
+          weightedSum,
+          totalWeight,
+          countedSubjects,
+        };
+      }
+
+      function calculateFinalStats() {
+        const subjects = getActiveSubjects();
+        let totalWeightedMeanSum = 0;
+        let totalWeight = 0;
+        let countedSubjects = 0;
+
+        const rows = subjects.map((subj) => {
+          const gAutumn = state.grades.autumn[subj.id] || '';
+          const gWinter = state.grades.winter[subj.id] || '';
+          const gSpring = state.grades.spring[subj.id] || '';
+
+          const scores = [];
+          [gAutumn, gWinter, gSpring].forEach((g) => {
+            if (g && Object.prototype.hasOwnProperty.call(GRADE_SCORE_MAP, g)) {
+              scores.push(GRADE_SCORE_MAP[g]);
+            }
+          });
+
+          const sessionsTaken = scores.length;
+          let mean = null;
+          let weightedScore = null;
+
+          if (sessionsTaken > 0) {
+            mean = scores.reduce((acc, v) => acc + v, 0) / sessionsTaken;
+            weightedScore = mean * subj.weight;
+            totalWeightedMeanSum += weightedScore;
+            totalWeight += subj.weight;
+            countedSubjects += 1;
+          }
+
+          return {
+            subject: subj,
+            gAutumn,
+            gWinter,
+            gSpring,
+            sessionsTaken,
+            mean,
+            weightedScore,
+          };
+        });
+
+        const finalGpa = totalWeight > 0 ? (totalWeightedMeanSum / totalWeight).toFixed(2) : null;
+
+        return {
+          finalGpa,
+          totalWeightedMeanSum,
+          totalWeight,
+          countedSubjects,
+          rows,
+        };
+      }
+
+      // ==========================================
+      // 5. STYLING HELPERS
+      // ==========================================
+      function getWeightBadgeClass(weight) {
+        if (weight === 3) return 'bg-indigo-100 text-indigo-700 border-indigo-200';
+        if (weight === 2) return 'bg-sky-100 text-sky-700 border-sky-200';
+        return 'bg-slate-100 text-slate-600 border-slate-200';
+      }
+
+      function getGradeSelectStyle(grade) {
+        switch (grade) {
+          case 'A':
+            return 'bg-emerald-50 border-emerald-300 text-emerald-800 font-semibold';
+          case 'B':
+            return 'bg-teal-50 border-teal-300 text-teal-800 font-semibold';
+          case 'C':
+            return 'bg-amber-50 border-amber-300 text-amber-800 font-semibold';
+          case 'D':
+            return 'bg-orange-50 border-orange-300 text-orange-800 font-semibold';
+          case 'E':
+            return 'bg-rose-50 border-rose-300 text-rose-800 font-semibold';
+          case 'F':
+          case 'U':
+            return 'bg-red-50 border-red-300 text-red-800 font-semibold';
+          default:
+            return 'bg-white border-slate-200 text-slate-500';
+        }
+      }
+
+      function getGradePillHtml(grade) {
+        if (!grade) {
+          return '<span class="text-slate-300 font-medium">—</span>';
+        }
+        const map = {
+          A: 'bg-emerald-100 text-emerald-800',
+          B: 'bg-teal-100 text-teal-800',
+          C: 'bg-amber-100 text-amber-800',
+          D: 'bg-orange-100 text-orange-800',
+          E: 'bg-rose-100 text-rose-800',
+          F: 'bg-red-100 text-red-800',
+          U: 'bg-red-100 text-red-800',
+        };
+        const cls = map[grade] || 'bg-slate-100 text-slate-700';
+        return `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-xs font-bold ${cls}">${grade}</span>`;
+      }
+
+      // ==========================================
+      // 6. DOM ELEMENTS & RENDERING
+      // ==========================================
+      const elToggleNcs = document.getElementById('toggleNcs');
+      const elToggleNcsThumb = document.getElementById('toggleNcsThumb');
+      const elBtnLangJap = document.getElementById('btnLangJap');
+      const elBtnLangFre = document.getElementById('btnLangFre');
+      const elBtnClearSession = document.getElementById('btnClearSession');
+      const elBtnResetAll = document.getElementById('btnResetAll');
+      const elTabBtns = document.querySelectorAll('.tab-btn');
+
+      const elSessionView = document.getElementById('sessionView');
+      const elFinalView = document.getElementById('finalView');
+
+      const elSessionTitleLabel = document.getElementById('sessionTitleLabel');
+      const elSessionGpaValue = document.getElementById('sessionGpaValue');
+      const elSessionWeightedSum = document.getElementById('sessionWeightedSum');
+      const elSessionTotalWeight = document.getElementById('sessionTotalWeight');
+      const elSessionSubjectsCount = document.getElementById('sessionSubjectsCount');
+      const elSubjectRowsContainer = document.getElementById('subjectRowsContainer');
+
+      const elFinalAutumnGpa = document.getElementById('finalAutumnGpa');
+      const elFinalWinterGpa = document.getElementById('finalWinterGpa');
+      const elFinalSpringGpa = document.getElementById('finalSpringGpa');
+      const elFinalOverallGpa = document.getElementById('finalOverallGpa');
+      const elFinalStatsText = document.getElementById('finalStatsText');
+      const elFinalCountBadge = document.getElementById('finalCountBadge');
+      const elFinalTableBody = document.getElementById('finalTableBody');
+
+      const elConfirmModal = document.getElementById('confirmModal');
+      const elModalTitle = document.getElementById('modalTitle');
+      const elModalMessage = document.getElementById('modalMessage');
+      const elModalCancelBtn = document.getElementById('modalCancelBtn');
+      const elModalConfirmBtn = document.getElementById('modalConfirmBtn');
+
+      function renderControls() {
+        // NCS Toggle
+        elToggleNcs.setAttribute('aria-checked', String(state.ncsMode));
+        if (state.ncsMode) {
+          elToggleNcs.classList.remove('bg-slate-200');
+          elToggleNcs.classList.add('bg-indigo-600');
+          elToggleNcsThumb.classList.remove('translate-x-0');
+          elToggleNcsThumb.classList.add('translate-x-5');
+        } else {
+          elToggleNcs.classList.remove('bg-indigo-600');
+          elToggleNcs.classList.add('bg-slate-200');
+          elToggleNcsThumb.classList.remove('translate-x-5');
+          elToggleNcsThumb.classList.add('translate-x-0');
+        }
+
+        // 3rd Language Buttons
+        const activeLangCls = 'bg-white text-indigo-700 shadow-sm';
+        const inactiveLangCls = 'text-slate-600 hover:text-slate-900';
+
+        elBtnLangJap.className = `px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all cursor-pointer ${
+          state.thirdLang === 'JAP' ? activeLangCls : inactiveLangCls
+        }`;
+        elBtnLangFre.className = `px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all cursor-pointer ${
+          state.thirdLang === 'FRE' ? activeLangCls : inactiveLangCls
+        }`;
+
+        // Tabs
+        elTabBtns.forEach((btn) => {
+          const isActive = btn.dataset.tab === state.activeTab;
+          if (isActive) {
+            btn.className = 'tab-btn py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-center bg-white text-indigo-700 shadow-sm';
+          } else {
+            btn.className = 'tab-btn py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-center text-slate-600 hover:text-slate-900';
+          }
+        });
+
+        // Clear Current Session button state
+        elBtnClearSession.disabled = state.activeTab === 'final';
+      }
+
+      function renderSessionView() {
+        const sessionKey = state.activeTab;
+        const titleMap = {
+          autumn: 'Autumn Session GPA',
+          winter: 'Winter Session GPA',
+          spring: 'Spring Session GPA',
+        };
+        elSessionTitleLabel.textContent = titleMap[sessionKey] || 'Session GPA';
+
+        const stats = calculateSessionStats(sessionKey);
+        elSessionGpaValue.textContent = stats.gpa !== null ? stats.gpa : '—';
+        elSessionWeightedSum.textContent = stats.weightedSum;
+        elSessionTotalWeight.textContent = stats.totalWeight;
+        elSessionSubjectsCount.textContent = stats.countedSubjects;
+
+        const subjects = getActiveSubjects();
+        const currentGrades = state.grades[sessionKey] || {};
+
+        elSubjectRowsContainer.innerHTML = '';
+
+        subjects.forEach((subj, index) => {
+          const currentGrade = currentGrades[subj.id] || '';
+          const row = document.createElement('div');
+          row.className = 'px-4 sm:px-6 py-3 flex items-center justify-between gap-3 hover:bg-slate-50/80 transition-colors';
+
+          // Left: Index, Subject Name, Weight Badge
+          const leftDiv = document.createElement('div');
+          leftDiv.className = 'flex items-center gap-2.5 sm:gap-3 min-w-0';
+
+          const numSpan = document.createElement('span');
+          numSpan.className = 'text-xs font-medium text-slate-400 w-5 text-right shrink-0';
+          numSpan.textContent = `${index + 1}.`;
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'text-sm sm:text-base font-semibold text-slate-800 truncate';
+          nameSpan.textContent = subj.name;
+
+          const weightBadge = document.createElement('span');
+          weightBadge.className = `inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold border shrink-0 ${getWeightBadgeClass(subj.weight)}`;
+          weightBadge.textContent = `×${subj.weight}`;
+
+          leftDiv.appendChild(numSpan);
+          leftDiv.appendChild(nameSpan);
+          leftDiv.appendChild(weightBadge);
+
+          // Right: Grade Dropdown
+          const select = document.createElement('select');
+          select.setAttribute('aria-label', `${subj.name} grade for ${sessionKey}`);
+          select.className = `w-40 sm:w-52 rounded-xl border px-3 py-2 text-xs sm:text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer ${getGradeSelectStyle(currentGrade)}`;
+
+          GRADE_OPTIONS.forEach((opt) => {
+            const optionEl = document.createElement('option');
+            optionEl.value = opt.value;
+            optionEl.textContent = opt.label;
+            if (opt.value === currentGrade) {
+              optionEl.selected = true;
+            }
+            select.appendChild(optionEl);
+          });
+
+          select.addEventListener('change', (e) => {
+            const newVal = e.target.value;
+            if (newVal) {
+              state.grades[sessionKey][subj.id] = newVal;
+            } else {
+              delete state.grades[sessionKey][subj.id];
+            }
+            saveState();
+            // Update select styling immediately
+            select.className = `w-40 sm:w-52 rounded-xl border px-3 py-2 text-xs sm:text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer ${getGradeSelectStyle(newVal)}`;
+            // Update live summary numbers
+            const updatedStats = calculateSessionStats(sessionKey);
+            elSessionGpaValue.textContent = updatedStats.gpa !== null ? updatedStats.gpa : '—';
+            elSessionWeightedSum.textContent = updatedStats.weightedSum;
+            elSessionTotalWeight.textContent = updatedStats.totalWeight;
+            elSessionSubjectsCount.textContent = updatedStats.countedSubjects;
+          });
+
+          row.appendChild(leftDiv);
+          row.appendChild(select);
+          elSubjectRowsContainer.appendChild(row);
+        });
+      }
+
+      function renderFinalView() {
+        const autumnStats = calculateSessionStats('autumn');
+        const winterStats = calculateSessionStats('winter');
+        const springStats = calculateSessionStats('spring');
+        const finalStats = calculateFinalStats();
+
+        elFinalAutumnGpa.textContent = autumnStats.gpa !== null ? autumnStats.gpa : '—';
+        elFinalWinterGpa.textContent = winterStats.gpa !== null ? winterStats.gpa : '—';
+        elFinalSpringGpa.textContent = springStats.gpa !== null ? springStats.gpa : '—';
+        elFinalOverallGpa.textContent = finalStats.finalGpa !== null ? finalStats.finalGpa : '—';
+        elFinalStatsText.textContent = `Sum: ${finalStats.totalWeightedMeanSum.toFixed(2)} / Weight: ${finalStats.totalWeight}`;
+        elFinalCountBadge.textContent = `${finalStats.countedSubjects} subject${finalStats.countedSubjects === 1 ? '' : 's'} counted`;
+
+        elFinalTableBody.innerHTML = '';
+
+        finalStats.rows.forEach((item) => {
+          const tr = document.createElement('tr');
+          const isOmitted = item.sessionsTaken === 0;
+          tr.className = isOmitted
+            ? 'bg-slate-50/40 text-slate-400'
+            : 'hover:bg-slate-50/80 transition-colors';
+
+          tr.innerHTML = `
+            <td class="py-3 pl-4 sm:pl-6 pr-3 font-semibold ${isOmitted ? 'text-slate-400' : 'text-slate-800'}">
+              ${item.subject.name}
+            </td>
+            <td class="py-3 px-2 text-center">${getGradePillHtml(item.gAutumn)}</td>
+            <td class="py-3 px-2 text-center">${getGradePillHtml(item.gWinter)}</td>
+            <td class="py-3 px-2 text-center">${getGradePillHtml(item.gSpring)}</td>
+            <td class="py-3 px-2 text-center font-medium ${isOmitted ? 'text-slate-300' : 'text-slate-600'}">
+              ${item.sessionsTaken}
+            </td>
+            <td class="py-3 px-2 text-right font-semibold ${isOmitted ? 'text-slate-300' : 'text-slate-800'}">
+              ${item.mean !== null ? item.mean.toFixed(2) : '—'}
+            </td>
+            <td class="py-3 px-2 text-center">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold border ${
+                isOmitted ? 'bg-slate-50 text-slate-400 border-slate-200' : getWeightBadgeClass(item.subject.weight)
+              }">×${item.subject.weight}</span>
+            </td>
+            <td class="py-3 pl-2 pr-4 sm:pr-6 text-right font-bold ${isOmitted ? 'text-slate-300' : 'text-indigo-700'}">
+              ${item.weightedScore !== null ? item.weightedScore.toFixed(2) : '—'}
+            </td>
+          `;
+
+          elFinalTableBody.appendChild(tr);
+        });
+      }
+
+      function renderAll() {
+        renderControls();
+        if (state.activeTab === 'final') {
+          elSessionView.classList.add('hidden');
+          elFinalView.classList.remove('hidden');
+          renderFinalView();
+        } else {
+          elFinalView.classList.add('hidden');
+          elSessionView.classList.remove('hidden');
+          renderSessionView();
+        }
+      }
+
+      // ==========================================
+      // 7. MODAL HELPERS
+      // ==========================================
+      function openConfirmModal(title, message, onConfirm) {
+        elModalTitle.textContent = title;
+        elModalMessage.textContent = message;
+        pendingModalAction = onConfirm;
+        elConfirmModal.classList.remove('hidden');
+        elConfirmModal.classList.add('flex');
+      }
+
+      function closeConfirmModal() {
+        pendingModalAction = null;
+        elConfirmModal.classList.add('hidden');
+        elConfirmModal.classList.remove('flex');
+      }
+
+      // ==========================================
+      // 8. EVENT LISTENERS
+      // ==========================================
+      elToggleNcs.addEventListener('click', () => {
+        state.ncsMode = !state.ncsMode;
+        saveState();
+        renderAll();
+      });
+
+      elBtnLangJap.addEventListener('click', () => {
+        if (state.thirdLang !== 'JAP') {
+          state.thirdLang = 'JAP';
+          saveState();
+          renderAll();
+        }
+      });
+
+      elBtnLangFre.addEventListener('click', () => {
+        if (state.thirdLang !== 'FRE') {
+          state.thirdLang = 'FRE';
+          saveState();
+          renderAll();
+        }
+      });
+
+      elTabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetTab = btn.dataset.tab;
+          if (targetTab && targetTab !== state.activeTab) {
+            state.activeTab = targetTab;
+            saveState();
+            renderAll();
+          }
+        });
+      });
+
+      elBtnClearSession.addEventListener('click', () => {
+        if (state.activeTab === 'final') return;
+        const label = state.activeTab.charAt(0).toUpperCase() + state.activeTab.slice(1);
+        openConfirmModal(
+          `Clear ${label} Session?`,
+          `This will reset all grades entered for the ${label} session back to N/A (Omit).`,
+          () => {
+            state.grades[state.activeTab] = {};
+            saveState();
+            renderAll();
+          }
+        );
+      });
+
+      elBtnResetAll.addEventListener('click', () => {
+        openConfirmModal(
+          'Reset All Data?',
+          'This will clear all grades across Autumn, Winter, and Spring sessions.',
+          () => {
+            state.grades = { autumn: {}, winter: {}, spring: {} };
+            saveState();
+            renderAll();
+          }
+        );
+      });
+
+      elModalCancelBtn.addEventListener('click', closeConfirmModal);
+      elModalConfirmBtn.addEventListener('click', () => {
+        if (typeof pendingModalAction === 'function') {
+          pendingModalAction();
+        }
+        closeConfirmModal();
+      });
+
+      elConfirmModal.addEventListener('click', (e) => {
+        if (e.target === elConfirmModal) {
+          closeConfirmModal();
+        }
+      });
+
+      // ==========================================
+      // 9. INITIALIZATION
+      // ==========================================
+      loadState();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
