@@ -1,0 +1,3118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GRAPHFIGHT – Plot to Survive</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;0,800;1,500&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overscroll-behavior: none;
+    }
+    .font-math { font-family: 'JetBrains Mono', monospace; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+
+    @keyframes cardFlipIn {
+      0% { transform: scale(0.62) rotateY(80deg); opacity: 0; }
+      65% { transform: scale(1.04) rotateY(-4deg); opacity: 1; }
+      100% { transform: scale(1) rotateY(0deg); opacity: 1; }
+    }
+    .single-card-reveal { animation: cardFlipIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+      50% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+    }
+    .pulse-cta { animation: pulseRing 2s infinite; }
+
+    .rarity-0 { border-color: #94a3b8; background: linear-gradient(145deg, #ffffff, #f1f5f9); color: #334155; }
+    .rarity-1 { border-color: #10b981; background: linear-gradient(145deg, #ecfdf5, #d1fae5); color: #065f46; }
+    .rarity-2 { border-color: #3b82f6; background: linear-gradient(145deg, #eff6ff, #dbeafe); color: #1e40af; }
+    .rarity-3 { border-color: #a855f7; background: linear-gradient(145deg, #faf5ff, #f3e8ff); color: #6b21a8; }
+    .rarity-4 { border-color: #f59e0b; background: linear-gradient(145deg, #fffbeb, #fef3c7); color: #92400e; box-shadow: 0 0 22px rgba(245, 158, 11, 0.35); }
+
+    .dark-theme .rarity-0 { border-color: #64748b; background: linear-gradient(145deg, #1e293b, #0f172a); color: #cbd5e1; }
+    .dark-theme .rarity-1 { border-color: #10b981; background: linear-gradient(145deg, #064e3b, #022c22); color: #6ee7b7; }
+    .dark-theme .rarity-2 { border-color: #3b82f6; background: linear-gradient(145deg, #1e3a8a, #172554); color: #93c5fd; }
+    .dark-theme .rarity-3 { border-color: #a855f7; background: linear-gradient(145deg, #581c87, #3b0764); color: #d8b4fe; }
+    .dark-theme .rarity-4 { border-color: #f59e0b; background: linear-gradient(145deg, #78350f, #451a03); color: #fcd34d; }
+  </style>
+</head>
+<body class="w-screen h-screen overflow-hidden select-none">
+
+  <!-- Runtime Error Fallback Banner (Hidden unless an unexpected exception occurs) -->
+  <div id="fatalErrorBanner" class="hidden fixed top-0 left-0 right-0 bg-rose-600 text-white text-xs font-math p-2.5 z-[100] text-center shadow-lg"></div>
+
+  <!-- ===================================================================== -->
+  <!-- PAGE 1: FULL-SCREEN TITLE SCREEN                                      -->
+  <!-- ===================================================================== -->
+  <section id="pageTitle" class="w-full h-full flex flex-col items-center justify-center p-5 relative overflow-hidden bg-slate-50">
+    <div class="absolute inset-0 opacity-45 pointer-events-none"
+      style="background-image: linear-gradient(to right, #cbd5e1 1px, transparent 1px), linear-gradient(to bottom, #cbd5e1 1px, transparent 1px); background-size: 36px 36px;">
+    </div>
+    <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-20" viewBox="0 0 800 600" preserveAspectRatio="none">
+      <path d="M 0 300 Q 200 80, 400 300 T 800 300" fill="none" stroke="#2563eb" stroke-width="4" />
+      <circle cx="400" cy="300" r="140" fill="none" stroke="#0d9488" stroke-width="3" stroke-dasharray="10 8" />
+    </svg>
+
+    <div class="relative z-10 max-w-md w-full bg-white/95 backdrop-blur-md border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-2xl text-center">
+      <div class="w-16 h-16 rounded-2xl bg-[#1B2A4A] text-white font-math font-extrabold text-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+        ƒ(x)
+      </div>
+      <div class="inline-block px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-[#1E6B7B] font-bold text-[11px] uppercase tracking-widest mb-2">
+        Coordinate Survival
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-[#1B2A4A]">GRAPHFIGHT</h1>
+      <p class="text-sm sm:text-base font-bold text-[#1E6B7B] tracking-wide mt-0.5">Plot to Survive</p>
+
+      <p class="text-xs sm:text-sm text-slate-500 mt-4 leading-relaxed">
+        Draft mathematical tiles in the Workshop, forge <span class="font-semibold text-blue-700">Static Defense</span> walls and <span class="font-semibold text-rose-600">Dynamic Attack</span> curves around <span class="font-math font-semibold">(0,0)</span>, and survive endless geometric waves.
+      </p>
+
+      <div class="mt-6 flex flex-col gap-2.5">
+        <button id="titleContinueBtn" type="button" class="w-full py-3.5 px-5 rounded-2xl bg-[#1B2A4A] hover:bg-slate-800 active:scale-95 text-white font-extrabold text-sm shadow-lg transition cursor-pointer">
+          ENTER WORKSHOP
+        </button>
+        <button id="titleFreshStartBtn" type="button" class="w-full py-3 px-5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold text-xs transition cursor-pointer">
+          RESET FRESH SAVE (0 Tiles + 2 Free 10-Pulls)
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- WORKSHOP SHELL (PAGES 2, 3, 4: DEDICATED FULL-SCREEN VIEWS)           -->
+  <!-- ===================================================================== -->
+  <div id="workshopShell" class="hidden w-full h-full flex flex-col bg-slate-50 text-slate-900">
+    <header class="bg-white border-b border-slate-200 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 shrink-0 z-20">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="backToTitleBtn" type="button" title="Title Screen" class="w-9 h-9 rounded-xl bg-[#1B2A4A] text-white font-math font-bold text-sm flex items-center justify-center shrink-0 cursor-pointer">
+          ƒ(x)
+        </button>
+        <div class="min-w-0">
+          <div class="font-extrabold text-sm sm:text-base text-[#1B2A4A] leading-tight truncate">GRAPHFIGHT</div>
+          <div class="text-[10px] font-semibold text-slate-400 truncate">Pre-Arena Workshop</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div class="px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 flex items-center gap-1.5">
+          <span class="text-amber-600 font-bold text-xs">◆</span>
+          <div>
+            <div class="text-[8px] font-extrabold uppercase text-amber-700 leading-none">Shards</div>
+            <div id="wsShards" class="font-math font-extrabold text-xs text-amber-900">0</div>
+          </div>
+        </div>
+        <div class="px-2.5 py-1 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center gap-1.5">
+          <span class="text-indigo-600 font-bold text-xs">✦</span>
+          <div>
+            <div class="text-[8px] font-extrabold uppercase text-indigo-700 leading-none">Tile XP</div>
+            <div id="wsXP" class="font-math font-extrabold text-xs text-indigo-900">0</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="bg-white border-b border-slate-200 px-3 sm:px-5 py-2 flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button type="button" data-page="summon" class="nav-page-btn flex-1 py-2 px-2 rounded-xl text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5">
+        <span>Summon</span>
+        <span id="navFreeBadge" class="px-1.5 py-0.5 rounded-full bg-emerald-500 text-white text-[10px]">2 FREE</span>
+      </button>
+      <button type="button" data-page="vault" class="nav-page-btn flex-1 py-2 px-2 rounded-xl text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1">
+        <span>Tile Vault</span>
+        <span id="navTileCount" class="font-math text-[11px] opacity-80">(0)</span>
+      </button>
+      <button type="button" data-page="blueprints" class="nav-page-btn flex-1 py-2 px-2 rounded-xl text-xs font-extrabold transition cursor-pointer">
+        Blueprints
+      </button>
+    </nav>
+
+    <!-- PAGE 2: SUMMON ALTAR PAGE -->
+    <main id="pageSummon" class="flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col items-center justify-center">
+      <div class="max-w-lg w-full bg-white rounded-3xl border border-slate-200 p-5 sm:p-7 shadow-lg">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-[#1E6B7B]">Symbol Synthesis Altar</span>
+          <button id="openRatesBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] cursor-pointer">
+            ⚖ Fair RNG &amp; Rates
+          </button>
+        </div>
+
+        <h2 class="text-xl sm:text-2xl font-black text-[#1B2A4A]">Draft Your Equation Tiles</h2>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">
+          Start with <strong class="text-slate-800">2 Free 10-Pulls</strong> (20 tiles total). Every 10-Pull uses a progressive <span class="font-math font-semibold text-emerald-700">1/10 → 10/10</span> Rare+ trigger while leaving all other cards on exact standard odds.
+        </p>
+
+        <div class="grid grid-cols-5 gap-1.5 my-4 text-center">
+          <div class="p-2 rounded-xl border border-slate-200 bg-slate-50">
+            <div class="text-[10px] font-bold text-slate-500">Common</div>
+            <div class="font-math font-extrabold text-xs text-slate-800">42%</div>
+          </div>
+          <div class="p-2 rounded-xl border border-emerald-200 bg-emerald-50/70">
+            <div class="text-[10px] font-bold text-emerald-700">Uncom</div>
+            <div class="font-math font-extrabold text-xs text-emerald-900">26%</div>
+          </div>
+          <div class="p-2 rounded-xl border border-blue-200 bg-blue-50/70">
+            <div class="text-[10px] font-bold text-blue-700">Rare</div>
+            <div class="font-math font-extrabold text-xs text-blue-900">17%</div>
+          </div>
+          <div class="p-2 rounded-xl border border-purple-200 bg-purple-50/70">
+            <div class="text-[10px] font-bold text-purple-700">Epic</div>
+            <div class="font-math font-extrabold text-xs text-purple-900">10%</div>
+          </div>
+          <div class="p-2 rounded-xl border border-amber-200 bg-amber-50/70">
+            <div class="text-[10px] font-bold text-amber-700">Legend</div>
+            <div class="font-math font-extrabold text-xs text-amber-900">5%</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+          <button id="pull1Btn" type="button" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-blue-400 bg-slate-50 hover:bg-blue-50/40 transition text-left cursor-pointer active:scale-95">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-base text-slate-900">1-Pull</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">Single</span>
+            </div>
+            <div class="font-math font-bold text-sm text-amber-600 mt-1">10 Shards ◆</div>
+            <div class="text-[11px] text-slate-400 mt-1">Pure unadjusted 59-tile &amp; 5-rarity roll</div>
+          </button>
+
+          <button id="pull10Btn" type="button" class="p-4 rounded-2xl border-2 border-emerald-500 bg-gradient-to-br from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white shadow-lg transition text-left cursor-pointer active:scale-95 pulse-cta">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-base">10-Pull</span>
+              <span id="pull10Badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-white/25">FREE (2)</span>
+            </div>
+            <div id="pull10CostText" class="font-math font-bold text-sm text-emerald-100 mt-1">0 Shards (Starter)</div>
+            <div class="text-[11px] text-emerald-50 mt-1">Progressive 1/10→10/10 Rare+ Guarantee</div>
+          </button>
+        </div>
+
+        <div id="summonNextHint" class="mt-5 p-3 rounded-2xl bg-slate-100 text-center text-xs text-slate-600">
+          Tap <strong>10-Pull</strong> above to reveal your starter tiles one by one!
+        </div>
+      </div>
+    </main>
+
+    <!-- PAGE 3: TILE VAULT & EXPONENTIAL UPGRADE PAGE -->
+    <main id="pageVault" class="hidden flex-1 overflow-hidden flex flex-col p-3 sm:p-5 max-w-5xl w-full mx-auto">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 shrink-0">
+        <div>
+          <h2 class="font-extrabold text-base sm:text-lg text-[#1B2A4A]">Tile Vault &amp; Upgrades</h2>
+          <p class="text-xs text-slate-500">Tap a tile stack to fuse duplicates (2:1 lower-rarity fodder) + exponential XP. Slotted preset tiles are protected.</p>
+        </div>
+        <div id="categoryFilters" class="flex flex-wrap gap-1">
+          <button type="button" data-cat="all" class="cat-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#1B2A4A] text-white cursor-pointer">All</button>
+          <button type="button" data-cat="coord" class="cat-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 cursor-pointer">Coords &amp; =</button>
+          <button type="button" data-cat="digit" class="cat-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 cursor-pointer">Digits</button>
+          <button type="button" data-cat="op" class="cat-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 cursor-pointer">Ops &amp; Roots</button>
+          <button type="button" data-cat="func" class="cat-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 cursor-pointer">t, Trig &amp; Func</button>
+        </div>
+      </div>
+
+      <div id="tileInspector" class="mb-3 p-3.5 rounded-2xl bg-white border border-slate-200 shrink-0">
+        <div class="text-xs text-slate-500">No tiles in vault yet. Visit the <strong>Summon</strong> page to pull your starter tiles!</div>
+      </div>
+
+      <div id="inventoryGrid" class="flex-1 overflow-y-auto grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2 content-start pr-1"></div>
+    </main>
+
+    <!-- PAGE 4: BLUEPRINTS / LOADOUT PAGE -->
+    <main id="pageBlueprints" class="hidden flex-1 overflow-y-auto p-3 sm:p-6 max-w-3xl w-full mx-auto flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-extrabold text-base sm:text-lg text-[#1B2A4A]">Quick-Cast Equation Blueprints</h2>
+          <p class="text-xs text-slate-500">Configure up to 3 equations from your owned tiles for 1-tap casting at <span class="font-math">(0,0)</span>.</p>
+        </div>
+        <button id="autoSuggestBtn" type="button" class="px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs cursor-pointer">
+          ✦ Auto-Build Best Loadout
+        </button>
+      </div>
+
+      <div id="presetList" class="space-y-3"></div>
+    </main>
+
+    <!-- Bottom Workshop Bar -->
+    <footer class="bg-white border-t border-slate-200 px-4 py-3 flex items-center justify-between gap-3 shrink-0 z-20">
+      <div class="text-xs text-slate-600">
+        <span class="font-bold text-slate-900">Owned Pool:</span> <span id="footerTileTotal" class="font-math font-extrabold text-[#1E6B7B]">0</span> tiles
+        <span id="footerStatusText" class="hidden sm:inline text-slate-400 ml-2">• Draft starter tiles on Summon page first</span>
+      </div>
+      <button id="enterArenaBtn" type="button" disabled class="px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-slate-300 text-slate-500 font-extrabold text-sm transition flex items-center gap-2 cursor-not-allowed">
+        <span id="enterArenaLabel">DRAFT TILES TO ENTER</span>
+        <span>→</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FULL-SCREEN ONE-BY-ONE CARD REVEAL -> 10-CARD OVERVIEW OVERLAY        -->
+  <!-- ===================================================================== -->
+  <div id="pullModal" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex flex-col items-center justify-center p-4">
+    <div id="singleRevealStage" class="w-full max-w-sm flex flex-col items-center text-center">
+      <div class="w-full flex items-center justify-between text-white/85 text-xs font-bold mb-4 px-1">
+        <span id="revealProgressText" class="font-math tracking-wider uppercase">Card 1 / 10</span>
+        <span id="revealBonusTag" class="hidden px-2 py-0.5 rounded-full bg-amber-500/25 border border-amber-400 text-amber-300 text-[10px] font-extrabold">
+          ★ 10-PULL RARE+ TRIGGER
+        </span>
+        <button id="skipToOverviewBtn" type="button" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-bold cursor-pointer">
+          Skip to Overview »
+        </button>
+      </div>
+
+      <div id="singleCardSlot" class="w-64 h-80 sm:w-72 sm:h-88 cursor-pointer active:scale-95 transition-transform"></div>
+
+      <p class="text-white/70 text-xs font-semibold mt-5 animate-pulse">
+        Tap card or press Space / Enter for next
+      </p>
+    </div>
+
+    <div id="overviewRevealStage" class="hidden bg-white rounded-3xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl border border-slate-200 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3 shrink-0">
+        <div>
+          <h3 id="pullModalTitle" class="font-extrabold text-lg text-[#1B2A4A]">Synthesis Overview</h3>
+          <p class="text-xs text-slate-500">All pulled tiles added to your Tile Vault.</p>
+        </div>
+        <button id="closePullModal" type="button" class="w-9 h-9 rounded-xl hover:bg-slate-100 text-slate-500 font-bold text-xl cursor-pointer">×</button>
+      </div>
+      <div id="pullResultsGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 my-2 overflow-y-auto p-1"></div>
+      <div class="flex justify-end gap-2 mt-3 pt-3 border-t border-slate-100 shrink-0">
+        <button id="pullAgainBtn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-300 disabled:text-slate-500 text-white font-bold text-xs cursor-pointer">
+          Pull Again
+        </button>
+        <button id="donePullBtn" type="button" class="px-5 py-2.5 rounded-xl bg-[#1B2A4A] hover:bg-slate-800 text-white font-bold text-xs cursor-pointer">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FAIR RNG & RATES AUDIT MODAL                                          -->
+  <!-- ===================================================================== -->
+  <div id="ratesModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="font-extrabold text-base text-[#1B2A4A]">Fair &amp; Square RNG Specification</h3>
+        <button id="closeRatesBtn" type="button" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 font-bold text-lg cursor-pointer">×</button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Every pull uses <span class="font-math font-semibold">crypto.getRandomValues()</span> against exact cumulative thresholds:
+      </p>
+      <ul class="text-xs text-slate-700 space-y-1 my-3 font-math bg-slate-50 p-3 rounded-xl border border-slate-200">
+        <li>• Common:    42.0% (Wt 1, +0%)</li>
+        <li>• Uncommon:  26.0% (Wt 2, +2%)</li>
+        <li>• Rare:      17.0% (Wt 3, +5%)</li>
+        <li>• Epic:      10.0% (Wt 4, +12%)</li>
+        <li>• Legendary:  5.0% (Wt 5, +20%)</li>
+      </ul>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        <strong>10-Pull Progressive Rare+ Trigger:</strong> Starts with <span class="font-math">bonusTriggered = false</span>. On card <span class="font-math">i</span> (1 to 10), if not triggered yet, it rolls an <span class="font-math">i/10</span> chance (10%, 20% … 100%). When triggered once, that single card rolls from normalized Rare+ odds (<span class="font-math">17/32 R, 10/32 E, 5/32 L</span>), while all other 9 cards roll completely standard odds.
+      </p>
+      <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+        <button id="sim1000Btn" type="button" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs cursor-pointer">
+          Test 1,000 Fair Rolls
+        </button>
+        <span id="simResultText" class="text-[11px] font-math text-slate-500">Verify live distribution</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PAGE 5: FULL-SCREEN ENDLESS COORDINATE-PLANE ARENA                    -->
+  <!-- ===================================================================== -->
+  <section id="pageArena" class="hidden w-full h-full relative overflow-hidden">
+    <canvas id="arenaCanvas" class="block w-full h-full touch-none"></canvas>
+
+    <!-- TOP HUD -->
+    <div class="absolute top-2.5 left-2.5 right-2.5 flex items-start justify-between gap-2 pointer-events-none z-20">
+      <div class="pointer-events-auto flex items-center gap-1.5">
+        <button id="toggleDrawerBtn" type="button" class="md:hidden px-3 py-2 rounded-xl bg-white/95 border border-slate-200 shadow-md font-math font-bold text-xs text-[#1B2A4A] flex items-center gap-1.5 cursor-pointer">
+          <span>ƒ(x)</span>
+          <span id="mobileCurveBadge" class="px-1.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px]">0</span>
+        </button>
+      </div>
+
+      <!-- Wave, HP, DEF & Focus Pill -->
+      <div class="pointer-events-auto flex items-center gap-2 sm:gap-3 bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-lg rounded-2xl px-3 py-1.5">
+        <div class="pr-2 border-r border-slate-200">
+          <div class="flex items-center gap-1">
+            <span class="text-[9px] font-extrabold uppercase text-slate-400">W</span>
+            <span id="hudWave" class="font-math font-extrabold text-sm sm:text-base text-slate-900">1</span>
+          </div>
+          <div id="hudPhaseTag" class="text-[9px] font-bold text-rose-600">SWARM</div>
+        </div>
+
+        <div class="w-24 sm:w-36">
+          <div class="flex justify-between text-[10px] font-bold mb-0.5">
+            <span class="text-slate-700">HP <span id="hudPlayerDef" class="font-math text-[9px] text-blue-600">(10% DEF)</span></span>
+            <span id="hudHpText" class="font-math text-slate-900">100/100</span>
+          </div>
+          <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div id="hudHpBar" class="h-full bg-emerald-500 transition-all duration-150" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <div class="w-16 sm:w-24">
+          <div class="flex justify-between text-[9px] font-bold mb-0.5">
+            <span class="text-indigo-600">FOCUS</span>
+            <span id="hudFocusPct" class="font-math text-indigo-700">100%</span>
+          </div>
+          <div class="w-full h-2 bg-indigo-100 rounded-full overflow-hidden">
+            <div id="hudFocusBar" class="h-full bg-indigo-600 transition-all duration-75" style="width: 100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loot + Grid Theme + End Run -->
+      <div class="pointer-events-auto flex items-center gap-1.5 bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-lg rounded-2xl px-2.5 py-1.5">
+        <div class="text-right pr-1.5 border-r border-slate-200 leading-tight">
+          <div class="text-[10px] font-math font-bold text-amber-600">+<span id="runShards">0</span>◆</div>
+          <div class="text-[10px] font-math font-bold text-indigo-600">+<span id="runXP">0</span>✦</div>
+        </div>
+        <button id="toggleThemeBtn" type="button" title="Toggle Grid Theme" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">
+          ◐
+        </button>
+        <button id="retreatBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-[#1B2A4A] hover:bg-slate-800 text-white font-bold text-[11px] cursor-pointer">
+          End Run
+        </button>
+      </div>
+    </div>
+
+    <!-- LEFT DESMOS-STYLE EXPRESSION PANEL (Top-Right '×' Close on Every Row) -->
+    <aside id="desmosPanel" class="hidden md:flex absolute top-14 md:top-3 left-2.5 w-72 sm:w-80 max-h-[56vh] flex-col bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl shadow-xl z-20 overflow-hidden">
+      <div class="flex items-center justify-between px-3 py-2 bg-slate-100/90 border-b border-slate-200">
+        <div class="flex items-center gap-2">
+          <span class="font-math font-bold text-xs text-slate-700">EXPRESSIONS</span>
+          <span id="activeCurveCount" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">0</span>
+        </div>
+        <button id="closeDrawerMobileBtn" type="button" class="md:hidden px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-bold text-xs">Hide</button>
+      </div>
+
+      <div id="activeExpressionList" class="overflow-y-auto divide-y divide-slate-200/80 max-h-48"></div>
+
+      <div id="composerBox" class="p-2.5 bg-slate-50 border-t border-slate-200">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">+ Add Expression at (0,0)</span>
+          <button id="focusSlowBtn" type="button" class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-700 hover:bg-indigo-200 cursor-pointer">
+            0.25× Slow [Tab]
+          </button>
+        </div>
+
+        <div id="builderDisplay" class="min-h-[34px] px-2 py-1 rounded-xl bg-white border-2 border-blue-400 font-math text-xs font-semibold text-slate-900 flex flex-wrap items-center gap-0.5 shadow-inner">
+          <span class="text-slate-400 text-[11px] italic">Tap tiles below to build...</span>
+        </div>
+
+        <div id="previewStatsBox" class="mt-1 text-[10px] font-math text-slate-600 min-h-[24px] flex flex-wrap items-center justify-between gap-1">
+          <span class="text-slate-400">Preview plots around you live</span>
+        </div>
+
+        <div class="flex items-center gap-1.5 mt-1.5">
+          <button id="plotEquationBtn" type="button" disabled class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-300 disabled:text-slate-500 text-white font-extrabold text-xs shadow-sm transition cursor-pointer">
+            Plot [Enter]
+          </button>
+          <button id="backspaceTileBtn" type="button" class="py-2 px-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs cursor-pointer">
+            ⌫
+          </button>
+          <button id="clearBuilderBtn" type="button" class="py-2 px-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs cursor-pointer">
+            Clear
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- BOTTOM QUICK-CAST & OWNED TILE TRAY -->
+    <div class="absolute bottom-2.5 left-2.5 right-2.5 flex flex-col items-center gap-1.5 pointer-events-none z-20">
+      <div class="pointer-events-auto flex items-center justify-center gap-1.5 flex-wrap">
+        <button type="button" data-preset="0" class="quick-preset-btn px-3 py-2 rounded-xl bg-[#1B2A4A] hover:bg-slate-800 active:scale-95 text-white font-math font-bold text-xs shadow-md cursor-pointer">
+          [1] <span id="qpLabel0" class="opacity-85">Empty</span>
+        </button>
+        <button type="button" data-preset="1" class="quick-preset-btn px-3 py-2 rounded-xl bg-[#1B2A4A] hover:bg-slate-800 active:scale-95 text-white font-math font-bold text-xs shadow-md cursor-pointer">
+          [2] <span id="qpLabel1" class="opacity-85">Empty</span>
+        </button>
+        <button type="button" data-preset="2" class="quick-preset-btn px-3 py-2 rounded-xl bg-[#1B2A4A] hover:bg-slate-800 active:scale-95 text-white font-math font-bold text-xs shadow-md cursor-pointer">
+          [3] <span id="qpLabel2" class="opacity-85">Empty</span>
+        </button>
+        <button id="mobileBuildToggleBtn" type="button" class="md:hidden px-3 py-2 rounded-xl bg-blue-600 text-white font-extrabold text-xs shadow-md cursor-pointer">
+          + Add Expression
+        </button>
+      </div>
+
+      <div id="trayWrapper" class="pointer-events-auto max-w-4xl w-full bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl shadow-xl p-2">
+        <div class="flex items-center justify-between px-1 mb-1">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+            Owned Tiles (Tap to insert • Drag grid or WASD to move)
+          </span>
+          <span id="traySummary" class="text-[10px] font-math text-slate-600">Ready: 0</span>
+        </div>
+        <div id="arenaTileTray" class="flex flex-wrap gap-1.5 max-h-20 sm:max-h-24 overflow-y-auto p-0.5"></div>
+      </div>
+    </div>
+
+    <!-- Floating Toast -->
+    <div id="arenaToast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-slate-900/90 text-white font-semibold text-xs shadow-lg z-40 pointer-events-none text-center max-w-[90vw]"></div>
+
+    <!-- GAME OVER / RUN SUMMARY MODAL -->
+    <div id="gameOverModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 text-center">
+        <div id="goBadge" class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 font-math font-extrabold text-xl flex items-center justify-center mx-auto mb-3">
+          HP=0
+        </div>
+        <h2 id="goTitle" class="text-2xl font-extrabold text-[#1B2A4A]">Run Complete</h2>
+        <p id="goSummaryText" class="text-sm text-slate-500 mt-1">You survived to Wave 1.</p>
+
+        <div class="grid grid-cols-2 gap-3 my-5">
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+            <div class="text-[10px] font-bold uppercase text-amber-700">Shards Earned</div>
+            <div id="goShards" class="font-math font-extrabold text-xl text-amber-900">+0 ◆</div>
+          </div>
+          <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200">
+            <div class="text-[10px] font-bold uppercase text-indigo-700">Tile XP Earned</div>
+            <div id="goXP" class="font-math font-extrabold text-xl text-indigo-900">+0 ✦</div>
+          </div>
+        </div>
+
+        <button id="returnWorkshopBtn" type="button" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm shadow-md cursor-pointer">
+          Bank Rewards &amp; Return to Workshop
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    window.addEventListener('error', function(ev) {
+      const b = document.getElementById('fatalErrorBanner');
+      if (b) {
+        b.textContent = 'Runtime Notice: ' + (ev.message || 'Unknown error');
+        b.classList.remove('hidden');
+      }
+    });
+
+    // =========================================================================
+    // 1. LOCKED-IN RARITIES, 59-TILE IDENTITY POOL & 11-ENEMY ROSTER
+    // =========================================================================
+    const RARITIES = [
+      { id: 0, name: 'Common',    prob: 0.42, cum: 0.42, boost: 0.00, weight: 1, xpBase: 20,  xpRate: 1.2 },
+      { id: 1, name: 'Uncommon',  prob: 0.26, cum: 0.68, boost: 0.02, weight: 2, xpBase: 35,  xpRate: 1.5 },
+      { id: 2, name: 'Rare',      prob: 0.17, cum: 0.85, boost: 0.05, weight: 3, xpBase: 60,  xpRate: 1.8 },
+      { id: 3, name: 'Epic',      prob: 0.10, cum: 0.95, boost: 0.12, weight: 4, xpBase: 85,  xpRate: 2.3 },
+      { id: 4, name: 'Legendary', prob: 0.05, cum: 1.00, boost: 0.20, weight: 5, xpBase: 230, xpRate: 2.8 }
+    ];
+
+    const CURVE_COLORS = ['#2563eb', '#e11d48', '#059669', '#d97706', '#7c3aed', '#0891b2', '#db2777'];
+
+    // 59 Tiles (comma ',' excluded). Identity probabilities sum to 100.0%.
+    const TILE_POOL = [
+      // Coordinates & Equals (6 * 3.5% = 21.0%)
+      { sym: 'x',     cat: 'coord', prob: 3.5, hp: 55, hpG: 0.14, def: 0.16, defG: 0.018, atk: 6,  atkG: 0.12 },
+      { sym: 'y',     cat: 'coord', prob: 3.5, hp: 55, hpG: 0.14, def: 0.16, defG: 0.018, atk: 6,  atkG: 0.12 },
+      { sym: 'z',     cat: 'coord', prob: 3.5, hp: 58, hpG: 0.15, def: 0.17, defG: 0.019, atk: 8,  atkG: 0.14 },
+      { sym: 'r',     cat: 'coord', prob: 3.5, hp: 65, hpG: 0.16, def: 0.20, defG: 0.022, atk: 8,  atkG: 0.14 },
+      { sym: 'θ',     cat: 'coord', prob: 3.5, hp: 60, hpG: 0.16, def: 0.16, defG: 0.018, atk: 12, atkG: 0.16 },
+      { sym: '=',     cat: 'coord', prob: 3.5, hp: 75, hpG: 0.18, def: 0.22, defG: 0.024, atk: 4,  atkG: 0.10 },
+
+      // Digits 0-9 (10 * 2.5% = 25.0%)
+      { sym: '0',     cat: 'digit', prob: 2.5, hp: 55, hpG: 0.15, def: 0.16, defG: 0.018, atk: 7,  atkG: 0.14 },
+      { sym: '1',     cat: 'digit', prob: 2.5, hp: 50, hpG: 0.14, def: 0.14, defG: 0.016, atk: 9,  atkG: 0.16 },
+      { sym: '2',     cat: 'digit', prob: 2.5, hp: 52, hpG: 0.14, def: 0.15, defG: 0.017, atk: 9,  atkG: 0.16 },
+      { sym: '3',     cat: 'digit', prob: 2.5, hp: 50, hpG: 0.14, def: 0.14, defG: 0.016, atk: 10, atkG: 0.16 },
+      { sym: '4',     cat: 'digit', prob: 2.5, hp: 54, hpG: 0.15, def: 0.16, defG: 0.017, atk: 8,  atkG: 0.15 },
+      { sym: '5',     cat: 'digit', prob: 2.5, hp: 50, hpG: 0.14, def: 0.14, defG: 0.016, atk: 10, atkG: 0.16 },
+      { sym: '6',     cat: 'digit', prob: 2.5, hp: 52, hpG: 0.14, def: 0.15, defG: 0.017, atk: 9,  atkG: 0.16 },
+      { sym: '7',     cat: 'digit', prob: 2.5, hp: 48, hpG: 0.14, def: 0.13, defG: 0.015, atk: 11, atkG: 0.17 },
+      { sym: '8',     cat: 'digit', prob: 2.5, hp: 54, hpG: 0.15, def: 0.16, defG: 0.018, atk: 8,  atkG: 0.15 },
+      { sym: '9',     cat: 'digit', prob: 2.5, hp: 50, hpG: 0.14, def: 0.14, defG: 0.016, atk: 10, atkG: 0.17 },
+
+      // Inequalities & Plus-Minus (5 * 2.5% = 12.5%)
+      { sym: '<',     cat: 'coord', prob: 2.5, hp: 56, hpG: 0.16, def: 0.16, defG: 0.018, atk: 9,  atkG: 0.15 },
+      { sym: '>',     cat: 'coord', prob: 2.5, hp: 56, hpG: 0.16, def: 0.16, defG: 0.018, atk: 10, atkG: 0.16 },
+      { sym: '<=',    cat: 'coord', prob: 2.5, hp: 62, hpG: 0.17, def: 0.19, defG: 0.021, atk: 9,  atkG: 0.15 },
+      { sym: '>=',    cat: 'coord', prob: 2.5, hp: 62, hpG: 0.17, def: 0.19, defG: 0.021, atk: 10, atkG: 0.16 },
+      { sym: '±',     cat: 'op',    prob: 2.5, hp: 64, hpG: 0.17, def: 0.18, defG: 0.020, atk: 14, atkG: 0.18 },
+
+      // Arithmetic, Grouping & Factorial (7 * 2.2% = 15.4%)
+      { sym: '+',     cat: 'op',    prob: 2.2, hp: 58, hpG: 0.16, def: 0.14, defG: 0.017, atk: 7,  atkG: 0.15 },
+      { sym: '-',     cat: 'op',    prob: 2.2, hp: 54, hpG: 0.15, def: 0.12, defG: 0.016, atk: 9,  atkG: 0.17 },
+      { sym: '*',     cat: 'op',    prob: 2.2, hp: 52, hpG: 0.15, def: 0.12, defG: 0.016, atk: 12, atkG: 0.18 },
+      { sym: '/',     cat: 'op',    prob: 2.2, hp: 50, hpG: 0.14, def: 0.11, defG: 0.015, atk: 13, atkG: 0.18 },
+      { sym: '(',     cat: 'op',    prob: 2.2, hp: 52, hpG: 0.16, def: 0.13, defG: 0.017, atk: 4,  atkG: 0.12 },
+      { sym: ')',     cat: 'op',    prob: 2.2, hp: 52, hpG: 0.16, def: 0.13, defG: 0.017, atk: 4,  atkG: 0.12 },
+      { sym: '!',     cat: 'op',    prob: 2.2, hp: 60, hpG: 0.17, def: 0.16, defG: 0.018, atk: 21, atkG: 0.22 },
+
+      // Powers, Roots, Deltas & Constants (10 * 1.5% = 15.0%)
+      { sym: '^',     cat: 'op',    prob: 1.5, hp: 75, hpG: 0.20, def: 0.24, defG: 0.026, atk: 18, atkG: 0.20 },
+      { sym: '√',     cat: 'op',    prob: 1.5, hp: 85, hpG: 0.22, def: 0.26, defG: 0.028, atk: 16, atkG: 0.18 },
+      { sym: '∛',     cat: 'op',    prob: 1.5, hp: 82, hpG: 0.21, def: 0.25, defG: 0.027, atk: 17, atkG: 0.19 },
+      { sym: 'Δ',     cat: 'op',    prob: 1.5, hp: 66, hpG: 0.18, def: 0.20, defG: 0.022, atk: 15, atkG: 0.19 },
+      { sym: 'δ',     cat: 'op',    prob: 1.5, hp: 60, hpG: 0.17, def: 0.17, defG: 0.019, atk: 13, atkG: 0.17 },
+      { sym: 'i',     cat: 'func',  prob: 1.5, hp: 62, hpG: 0.17, def: 0.17, defG: 0.019, atk: 19, atkG: 0.21 },
+      { sym: 'e',     cat: 'op',    prob: 1.5, hp: 68, hpG: 0.18, def: 0.20, defG: 0.022, atk: 15, atkG: 0.18 },
+      { sym: 'π',     cat: 'op',    prob: 1.5, hp: 70, hpG: 0.18, def: 0.22, defG: 0.024, atk: 14, atkG: 0.18 },
+      { sym: 'φ',     cat: 'op',    prob: 1.5, hp: 72, hpG: 0.19, def: 0.22, defG: 0.024, atk: 15, atkG: 0.18 },
+      { sym: 'τ',     cat: 'op',    prob: 1.5, hp: 72, hpG: 0.19, def: 0.22, defG: 0.024, atk: 16, atkG: 0.19 },
+
+      // Time & Parameters (1.6% + 6 * 0.9% = 7.0%)
+      { sym: 't',     cat: 'func',  prob: 1.6, hp: 45, hpG: 0.15, def: 0.06, defG: 0.014, atk: 26, atkG: 0.24 },
+      { sym: 'n',     cat: 'digit', prob: 0.9, hp: 56, hpG: 0.15, def: 0.15, defG: 0.017, atk: 9,  atkG: 0.15 },
+      { sym: 'm',     cat: 'digit', prob: 0.9, hp: 56, hpG: 0.15, def: 0.15, defG: 0.017, atk: 9,  atkG: 0.15 },
+      { sym: 'a',     cat: 'digit', prob: 0.9, hp: 56, hpG: 0.15, def: 0.15, defG: 0.017, atk: 8,  atkG: 0.14 },
+      { sym: 'b',     cat: 'digit', prob: 0.9, hp: 56, hpG: 0.15, def: 0.15, defG: 0.017, atk: 8,  atkG: 0.14 },
+      { sym: 'c',     cat: 'digit', prob: 0.9, hp: 56, hpG: 0.15, def: 0.15, defG: 0.017, atk: 8,  atkG: 0.14 },
+      { sym: 'k',     cat: 'digit', prob: 0.9, hp: 58, hpG: 0.16, def: 0.16, defG: 0.018, atk: 10, atkG: 0.15 },
+
+      // Trig & Special Functions (3 * 0.5% + 6 * 0.4% + 0.2% = 4.1%)
+      { sym: 'sin',   cat: 'func',  prob: 0.5, hp: 64, hpG: 0.17, def: 0.18, defG: 0.020, atk: 16, atkG: 0.19 },
+      { sym: 'cos',   cat: 'func',  prob: 0.5, hp: 64, hpG: 0.17, def: 0.18, defG: 0.020, atk: 16, atkG: 0.19 },
+      { sym: 'tan',   cat: 'func',  prob: 0.5, hp: 58, hpG: 0.16, def: 0.14, defG: 0.016, atk: 20, atkG: 0.21 },
+      { sym: 'abs',   cat: 'func',  prob: 0.4, hp: 66, hpG: 0.17, def: 0.21, defG: 0.023, atk: 14, atkG: 0.17 },
+      { sym: 'log',   cat: 'func',  prob: 0.4, hp: 64, hpG: 0.17, def: 0.18, defG: 0.020, atk: 15, atkG: 0.18 },
+      { sym: 'ln',    cat: 'func',  prob: 0.4, hp: 66, hpG: 0.18, def: 0.19, defG: 0.021, atk: 16, atkG: 0.19 },
+      { sym: 'exp',   cat: 'func',  prob: 0.4, hp: 68, hpG: 0.18, def: 0.19, defG: 0.021, atk: 18, atkG: 0.20 },
+      { sym: 'floor', cat: 'func',  prob: 0.4, hp: 64, hpG: 0.17, def: 0.20, defG: 0.022, atk: 12, atkG: 0.16 },
+      { sym: 'ceil',  cat: 'func',  prob: 0.4, hp: 64, hpG: 0.17, def: 0.20, defG: 0.022, atk: 12, atkG: 0.16 },
+      { sym: 'mod',   cat: 'op',    prob: 0.2, hp: 62, hpG: 0.17, def: 0.17, defG: 0.019, atk: 15, atkG: 0.18 }
+    ];
+
+    const TILE_MAP = Object.fromEntries(TILE_POOL.map(t => [t.sym, t]));
+    const TOTAL_TILE_WEIGHT = TILE_POOL.reduce((acc, t) => acc + t.prob, 0);
+
+    // 11 Enemies across 4 tiers
+    const ENEMY_TYPES = [
+      { id: 'swarmer', name: 'Vector Swarmer',    tier: 'small',   shape: 'triangle', hp: 24,   hpG: 0.12, def: 0.00, defG: 0.004, atk: 8,  atkG: 0.10, kbRes: 0.05, speed: 3.1, radius: 0.36, color: '#ef4444', shards: 1, xp: 8 },
+      { id: 'skitter', name: 'Phase Skitterer',   tier: 'small',   shape: 'diamond',  hp: 28,   hpG: 0.13, def: 0.04, defG: 0.005, atk: 10, atkG: 0.11, kbRes: 0.15, speed: 3.6, radius: 0.34, color: '#f97316', shards: 1, xp: 10 },
+      { id: 'leech',   name: 'Tick Leech',        tier: 'small',   shape: 'circle',   hp: 18,   hpG: 0.11, def: 0.00, defG: 0.003, atk: 7,  atkG: 0.10, kbRes: 0.10, speed: 3.4, radius: 0.30, color: '#ec4899', shards: 1, xp: 9 },
+      { id: 'hopper',  name: 'Tangent Hopper',    tier: 'small',   shape: 'crescent', hp: 32,   hpG: 0.13, def: 0.06, defG: 0.005, atk: 12, atkG: 0.11, kbRes: 0.20, speed: 2.9, radius: 0.38, color: '#eab308', shards: 2, xp: 12 },
+      { id: 'wisp',    name: 'Null Wisp',         tier: 'small',   shape: 'cross',    hp: 22,   hpG: 0.12, def: 0.05, defG: 0.005, atk: 6,  atkG: 0.09, kbRes: 0.15, speed: 2.7, radius: 0.35, color: '#06b6d4', shards: 2, xp: 11 },
+      { id: 'charger', name: 'Secant Charger',    tier: 'medium',  shape: 'chevron',  hp: 85,   hpG: 0.15, def: 0.10, defG: 0.007, atk: 26, atkG: 0.13, kbRes: 0.35, speed: 2.6, radius: 0.54, color: '#dc2626', shards: 5, xp: 28 },
+      { id: 'sniper',  name: 'Asymptote Sniper',  tier: 'medium',  shape: 'ring',     hp: 65,   hpG: 0.14, def: 0.08, defG: 0.006, atk: 18, atkG: 0.12, kbRes: 0.30, speed: 2.0, radius: 0.50, color: '#8b5cf6', shards: 6, xp: 30 },
+      { id: 'brute',   name: 'Integrator Brute',  tier: 'medium',  shape: 'hexagon',  hp: 190,  hpG: 0.17, def: 0.22, defG: 0.009, atk: 24, atkG: 0.14, kbRes: 0.65, speed: 1.5, radius: 0.68, color: '#475569', shards: 8, xp: 40 },
+      { id: 'warden',  name: 'Matrix Warden',     tier: 'subboss', shape: 'cube',     hp: 520,  hpG: 0.19, def: 0.32, defG: 0.011, atk: 34, atkG: 0.15, kbRes: 0.78, speed: 1.4, radius: 0.92, color: '#1d4ed8', shards: 25, xp: 110 },
+      { id: 'weaver',  name: 'Divergence Weaver', tier: 'subboss', shape: 'star',     hp: 440,  hpG: 0.18, def: 0.24, defG: 0.010, atk: 38, atkG: 0.15, kbRes: 0.70, speed: 1.8, radius: 0.88, color: '#9333ea', shards: 25, xp: 110 },
+      { id: 'core',    name: 'Singularity Core',  tier: 'boss',    shape: 'prism',    hp: 1350, hpG: 0.22, def: 0.38, defG: 0.012, atk: 52, atkG: 0.16, kbRes: 0.90, speed: 1.2, radius: 1.25, color: '#be123c', shards: 60, xp: 280 }
+    ];
+
+    // =========================================================================
+    // 2. PERSISTENT PRE-ARENA WORKSHOP STATE (FRESH START: 0 TILES, 2 FREE 10-PULLS)
+    // =========================================================================
+    const state = {
+      currentPage: 'title',
+      shards: 0,
+      xp: 0,
+      freeTenPulls: 2,
+      inventory: {}, // key: `${sym}_${rarity}` -> { sym, rarity, count, level }
+      selectedStackKey: null,
+      categoryFilter: 'all',
+      presets: [[], [], []],
+      editingPresetIndex: null
+    };
+
+    function stackKey(sym, rarity) {
+      return `${sym}_${rarity}`;
+    }
+
+    function addTileToInventory(sym, rarity, qty = 1) {
+      const key = stackKey(sym, rarity);
+      if (!state.inventory[key]) {
+        state.inventory[key] = { sym, rarity, count: 0, level: 1 };
+      }
+      state.inventory[key].count += qty;
+      if (!state.selectedStackKey) state.selectedStackKey = key;
+    }
+
+    function getTotalOwnedTileCount() {
+      return Object.values(state.inventory).reduce((sum, s) => sum + s.count, 0);
+    }
+
+    function resetToFreshStart() {
+      state.shards = 0;
+      state.xp = 0;
+      state.freeTenPulls = 2;
+      state.inventory = {};
+      state.selectedStackKey = null;
+      state.presets = [[], [], []];
+      state.editingPresetIndex = null;
+      showPage('summon');
+    }
+
+    // =========================================================================
+    // 3. EXACT MATH FORMULAS (STATS, EXPONENTIAL XP, 2:1 FODDER, 0.90 DEF CAP)
+    // =========================================================================
+    function getEffectiveTileStats(sym, rarity, level) {
+      const base = TILE_MAP[sym];
+      const rar = RARITIES[rarity];
+      const mult = 1 + rar.boost;
+      const effHP  = base.hp  * (1 + (level - 1) * base.hpG)  * mult;
+      const effDEF = (base.def + (level - 1) * base.defG)     * mult;
+      const effATK = base.atk * (1 + (level - 1) * base.atkG) * mult;
+      return { effHP, effDEF, effATK, weight: rar.weight };
+    }
+
+    function getLevelUpXPCost(rarity, currentLevel) {
+      const rar = RARITIES[rarity];
+      return Math.round(rar.xpBase * Math.pow(rar.xpRate, currentLevel));
+    }
+
+    function getLevelUpCopyCost(rarity, currentLevel) {
+      const divisors = [2, 3, 4, 5, 6];
+      return Math.ceil(currentLevel / divisors[rarity]);
+    }
+
+    function getSlottedCountInPresets(sym) {
+      let maxNeeded = 0;
+      for (const preset of state.presets) {
+        const c = preset.filter(s => s === sym).length;
+        if (c > maxNeeded) maxNeeded = c;
+      }
+      return maxNeeded;
+    }
+
+    function getTotalSymbolCopies(sym) {
+      let sum = 0;
+      for (let r = 0; r < 5; r++) {
+        const st = state.inventory[stackKey(sym, r)];
+        if (st) sum += st.count;
+      }
+      return sum;
+    }
+
+    function getAvailableFodderEquiv(sym, targetRarity) {
+      const targetStack = state.inventory[stackKey(sym, targetRarity)];
+      if (!targetStack) return 0;
+
+      const protectedTotal = getSlottedCountInPresets(sym);
+      const totalAllRarities = getTotalSymbolCopies(sym);
+      const freeRawCopies = Math.max(0, totalAllRarities - protectedTotal);
+      if (freeRawCopies <= 0) return 0;
+
+      let totalEquiv = Math.max(0, targetStack.count - 1);
+      for (let r = targetRarity - 1; r >= 0; r--) {
+        const st = state.inventory[stackKey(sym, r)];
+        if (st && st.count > 0) {
+          totalEquiv += st.count * Math.pow(0.5, targetRarity - r);
+        }
+      }
+      return Math.min(totalEquiv, freeRawCopies);
+    }
+
+    function consumeFodderCopies(sym, targetRarity, neededEquiv) {
+      let remaining = neededEquiv;
+      for (let r = 0; r < targetRarity && remaining > 1e-6; r++) {
+        const k = stackKey(sym, r);
+        const st = state.inventory[k];
+        if (!st || st.count <= 0) continue;
+        const unitVal = Math.pow(0.5, targetRarity - r);
+        const maxTake = Math.min(st.count, Math.ceil((remaining - 1e-6) / unitVal));
+        st.count -= maxTake;
+        remaining -= maxTake * unitVal;
+        if (st.count <= 0) delete state.inventory[k];
+      }
+      if (remaining > 1e-6) {
+        const tk = stackKey(sym, targetRarity);
+        const tst = state.inventory[tk];
+        const takeSame = Math.min(tst.count - 1, Math.ceil(remaining - 1e-6));
+        tst.count -= takeSame;
+      }
+    }
+
+    function computeEquationStats(tileInstances) {
+      const totalTiles = tileInstances.length;
+      if (totalTiles === 0) return null;
+
+      let sumWeightedHP = 0;
+      let sumWeightedATK = 0;
+      let sumWeightedDEF = 0;
+      let totalWeight = 0;
+      let isAttack = false;
+
+      for (const t of tileInstances) {
+        if (['t', 'sin', 'cos', 'tan'].includes(t.sym)) isAttack = true;
+        const st = getEffectiveTileStats(t.sym, t.rarity, t.level);
+        sumWeightedHP  += st.effHP  * st.weight;
+        sumWeightedATK += st.effATK * st.weight;
+        sumWeightedDEF += st.effDEF * st.weight;
+        totalWeight    += st.weight;
+      }
+
+      const maxHP = sumWeightedHP / totalTiles;
+      const atk   = sumWeightedATK / totalTiles;
+      const defRaw = sumWeightedDEF / totalWeight;
+      const defEff = Math.min(0.90, defRaw);
+      const excessDef = Math.max(0, defRaw - 0.90);
+      const kbUnits = excessDef * 10;
+
+      return { isAttack, maxHP, atk, defRaw, defEff, excessDef, kbUnits, totalTiles, totalWeight };
+    }
+
+    // =========================================================================
+    // 4. FAIR & SQUARE CRYPTO RNG + PROGRESSIVE i/10 RARE+ TRIGGER
+    // =========================================================================
+    function fairRandom() {
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint32Array(1);
+        window.crypto.getRandomValues(arr);
+        return arr[0] / 4294967296;
+      }
+      return Math.random();
+    }
+
+    function rollTileIdentity() {
+      let r = fairRandom() * TOTAL_TILE_WEIGHT;
+      for (const t of TILE_POOL) {
+        r -= t.prob;
+        if (r <= 0) return t.sym;
+      }
+      return TILE_POOL[0].sym;
+    }
+
+    function rollStandardRarity() {
+      const u = fairRandom();
+      if (u < 0.42) return 0;
+      if (u < 0.68) return 1;
+      if (u < 0.85) return 2;
+      if (u < 0.95) return 3;
+      return 4;
+    }
+
+    function rollRarePlusOnly() {
+      const u = fairRandom() * 0.32;
+      if (u < 0.17) return 2;
+      if (u < 0.27) return 3;
+      return 4;
+    }
+
+    const revealState = {
+      active: false,
+      cards: [],
+      index: 0,
+      lastCount: 10
+    };
+
+    function performPull(count) {
+      const isFreeTen = (count === 10 && state.freeTenPulls > 0);
+      const cost = isFreeTen ? 0 : (count === 10 ? 90 : 10);
+
+      if (!isFreeTen && state.shards < cost) {
+        alertOrToastWorkshop(`Need ${cost} Equation Shards ◆!`);
+        return;
+      }
+
+      if (isFreeTen) {
+        state.freeTenPulls -= 1;
+      } else {
+        state.shards -= cost;
+      }
+
+      const results = [];
+      let bonusTriggered = false;
+
+      for (let i = 1; i <= count; i++) {
+        const sym = rollTileIdentity();
+        let rarity;
+        let wasBonusTrigger = false;
+
+        if (count === 10 && !bonusTriggered) {
+          const triggerChance = i / 10;
+          if (fairRandom() < triggerChance) {
+            rarity = rollRarePlusOnly();
+            bonusTriggered = true;
+            wasBonusTrigger = true;
+          } else {
+            rarity = rollStandardRarity();
+            if (rarity >= 2) bonusTriggered = true;
+          }
+        } else {
+          rarity = rollStandardRarity();
+        }
+
+        addTileToInventory(sym, rarity, 1);
+        results.push({ sym, rarity, wasBonusTrigger });
+      }
+
+      if (state.presets.every(p => p.length === 0) && getTotalOwnedTileCount() >= 6) {
+        autoSuggestBlueprintsFromPool(true);
+      }
+
+      refreshWorkshopUI();
+      startSequentialReveal(results, count);
+    }
+
+    function startSequentialReveal(cards, count) {
+      revealState.active = true;
+      revealState.cards = cards;
+      revealState.index = 0;
+      revealState.lastCount = count;
+
+      document.getElementById('pullModal').classList.remove('hidden');
+      document.getElementById('singleRevealStage').classList.remove('hidden');
+      document.getElementById('overviewRevealStage').classList.add('hidden');
+      renderCurrentRevealCard();
+    }
+
+    function renderCurrentRevealCard() {
+      const card = revealState.cards[revealState.index];
+      const rar = RARITIES[card.rarity];
+      const base = TILE_MAP[card.sym];
+      const st = getEffectiveTileStats(card.sym, card.rarity, 1);
+
+      document.getElementById('revealProgressText').textContent = `Card ${revealState.index + 1} / ${revealState.cards.length}`;
+      const bonusTag = document.getElementById('revealBonusTag');
+      if (card.wasBonusTrigger) bonusTag.classList.remove('hidden');
+      else bonusTag.classList.add('hidden');
+
+      const slot = document.getElementById('singleCardSlot');
+      slot.innerHTML = `
+        <div class="single-card-reveal w-full h-full rounded-3xl border-4 p-5 flex flex-col items-center justify-between shadow-2xl rarity-${card.rarity}">
+          <div class="w-full flex items-center justify-between text-xs font-extrabold uppercase tracking-wider">
+            <span>${rar.name}</span>
+            <span class="font-math">Wt ${rar.weight} • +${Math.round(rar.boost * 100)}%</span>
+          </div>
+          <div class="font-math font-black text-7xl sm:text-8xl my-auto drop-shadow-xs">${card.sym}</div>
+          <div class="w-full bg-white/75 rounded-2xl p-2.5 text-slate-800 border border-black/5">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+              ${base.cat.toUpperCase()} TILE • LV.1
+            </div>
+            <div class="grid grid-cols-3 gap-1 font-math text-xs font-extrabold">
+              <div>HP ${Math.round(st.effHP)}</div>
+              <div>DEF ${Math.round(st.effDEF * 100)}%</div>
+              <div>ATK ${Math.round(st.effATK)}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function advanceRevealCard() {
+      if (!revealState.active) return;
+      revealState.index += 1;
+      if (revealState.index >= revealState.cards.length) {
+        showOverviewStage();
+      } else {
+        renderCurrentRevealCard();
+      }
+    }
+
+    function showOverviewStage() {
+      revealState.active = false;
+      document.getElementById('singleRevealStage').classList.add('hidden');
+      document.getElementById('overviewRevealStage').classList.remove('hidden');
+
+      const count = revealState.cards.length;
+      document.getElementById('pullModalTitle').textContent =
+        count === 10 ? '10-Pull Synthesis Overview' : 'Single Synthesis Result';
+
+      const grid = document.getElementById('pullResultsGrid');
+      grid.innerHTML = '';
+      revealState.cards.forEach((item) => {
+        const rar = RARITIES[item.rarity];
+        const card = document.createElement('div');
+        card.className = `relative p-3 rounded-2xl border-2 flex flex-col items-center justify-center text-center rarity-${item.rarity}`;
+        card.innerHTML = `
+          ${item.wasBonusTrigger ? `<span class="absolute -top-2 px-1.5 py-0.2 rounded-full bg-amber-500 text-white text-[8px] font-extrabold">RARE+</span>` : ''}
+          <span class="text-[9px] font-extrabold uppercase tracking-wider opacity-80">${rar.name}</span>
+          <span class="font-math font-extrabold text-2xl sm:text-3xl my-1">${item.sym}</span>
+          <span class="text-[10px] font-bold opacity-75">Wt ${rar.weight}</span>
+        `;
+        grid.appendChild(card);
+      });
+
+      const againBtn = document.getElementById('pullAgainBtn');
+      const isFreeAgain = (count === 10 && state.freeTenPulls > 0);
+      const nextCost = isFreeAgain ? 0 : (count === 10 ? 90 : 10);
+      againBtn.textContent = isFreeAgain
+        ? `Pull 10 Again (FREE • ${state.freeTenPulls} left)`
+        : `Pull ${count} Again (${nextCost} ◆)`;
+      againBtn.disabled = (!isFreeAgain && state.shards < nextCost);
+      againBtn.onclick = () => performPull(count);
+    }
+
+    // =========================================================================
+    // 5. DEDICATED FULL-SCREEN PAGE ROUTER & WORKSHOP RENDERERS
+    // =========================================================================
+    function showPage(pageName) {
+      state.currentPage = pageName;
+      const titleEl = document.getElementById('pageTitle');
+      const wsEl = document.getElementById('workshopShell');
+      const arenaEl = document.getElementById('pageArena');
+
+      titleEl.classList.add('hidden');
+      wsEl.classList.add('hidden');
+      arenaEl.classList.add('hidden');
+
+      if (pageName === 'title') {
+        titleEl.classList.remove('hidden');
+        const contBtn = document.getElementById('titleContinueBtn');
+        const total = getTotalOwnedTileCount();
+        contBtn.textContent = total > 0
+          ? `CONTINUE TO WORKSHOP (${total} Tiles)`
+          : 'ENTER WORKSHOP (2 Free 10-Pulls)';
+        return;
+      }
+
+      if (pageName === 'arena') {
+        arenaEl.classList.remove('hidden');
+        return;
+      }
+
+      wsEl.classList.remove('hidden');
+      document.getElementById('pageSummon').classList.add('hidden');
+      document.getElementById('pageVault').classList.add('hidden');
+      document.getElementById('pageBlueprints').classList.add('hidden');
+
+      if (pageName === 'summon') document.getElementById('pageSummon').classList.remove('hidden');
+      if (pageName === 'vault') document.getElementById('pageVault').classList.remove('hidden');
+      if (pageName === 'blueprints') document.getElementById('pageBlueprints').classList.remove('hidden');
+
+      document.querySelectorAll('.nav-page-btn').forEach(btn => {
+        const active = btn.dataset.page === pageName;
+        btn.className = active
+          ? 'nav-page-btn flex-1 py-2 px-2 rounded-xl text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5 bg-[#1B2A4A] text-white shadow-xs'
+          : 'nav-page-btn flex-1 py-2 px-2 rounded-xl text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600';
+      });
+
+      refreshWorkshopUI();
+    }
+
+    function alertOrToastWorkshop(msg) {
+      const hint = document.getElementById('summonNextHint');
+      if (hint) {
+        hint.innerHTML = `<span class="text-rose-600 font-bold">${msg}</span>`;
+      }
+    }
+
+    function refreshWorkshopUI() {
+      const totalTiles = getTotalOwnedTileCount();
+      document.getElementById('wsShards').textContent = state.shards;
+      document.getElementById('wsXP').textContent = state.xp;
+      document.getElementById('navTileCount').textContent = `(${totalTiles})`;
+      document.getElementById('footerTileTotal').textContent = totalTiles;
+
+      const freeBadge = document.getElementById('navFreeBadge');
+      const p10Badge = document.getElementById('pull10Badge');
+      const p10Cost = document.getElementById('pull10CostText');
+      const p10Btn = document.getElementById('pull10Btn');
+      const hint = document.getElementById('summonNextHint');
+
+      if (state.freeTenPulls > 0) {
+        freeBadge.classList.remove('hidden');
+        freeBadge.textContent = `${state.freeTenPulls} FREE`;
+        p10Badge.textContent = `FREE (${state.freeTenPulls})`;
+        p10Cost.textContent = '0 Shards (Starter)';
+        p10Btn.classList.add('pulse-cta');
+        hint.innerHTML = `You have <strong>${state.freeTenPulls} Free 10-Pull${state.freeTenPulls > 1 ? 's' : ''}</strong> remaining!`;
+      } else {
+        freeBadge.classList.add('hidden');
+        p10Badge.textContent = '10% OFF';
+        p10Cost.textContent = '90 Shards ◆';
+        p10Btn.classList.remove('pulse-cta');
+        hint.innerHTML = totalTiles > 0
+          ? `Pool drafted! Inspect upgrades in <strong>Tile Vault</strong> or enter the Arena below.`
+          : `Earn Equation Shards in the Arena to summon more tiles.`;
+      }
+
+      const enterBtn = document.getElementById('enterArenaBtn');
+      const enterLbl = document.getElementById('enterArenaLabel');
+      const footerStatus = document.getElementById('footerStatusText');
+      if (totalTiles > 0) {
+        enterBtn.disabled = false;
+        enterBtn.className = 'px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-white font-extrabold text-sm shadow-lg transition flex items-center gap-2 cursor-pointer';
+        enterLbl.textContent = 'ENTER ARENA';
+        footerStatus.textContent = '• Ready for endless survival';
+      } else {
+        enterBtn.disabled = true;
+        enterBtn.className = 'px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-slate-300 text-slate-500 font-extrabold text-sm transition flex items-center gap-2 cursor-not-allowed';
+        enterLbl.textContent = 'DRAFT TILES TO ENTER';
+        footerStatus.textContent = '• Draft starter tiles on Summon page first';
+      }
+
+      if (state.currentPage === 'vault') {
+        renderInventoryGrid();
+        renderTileInspector();
+      } else if (state.currentPage === 'blueprints') {
+        renderPresetList();
+      }
+    }
+
+    function renderInventoryGrid() {
+      const grid = document.getElementById('inventoryGrid');
+      grid.innerHTML = '';
+
+      const stacks = Object.values(state.inventory)
+        .filter(s => state.categoryFilter === 'all' || TILE_MAP[s.sym].cat === state.categoryFilter)
+        .sort((a, b) => b.rarity - a.rarity || b.level - a.level || a.sym.localeCompare(b.sym));
+
+      if (stacks.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center text-xs text-slate-400 py-10">No tiles in this category yet.</div>`;
+        return;
+      }
+
+      stacks.forEach(s => {
+        const key = stackKey(s.sym, s.rarity);
+        const isSelected = state.selectedStackKey === key;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `p-2.5 rounded-2xl border-2 flex flex-col items-center justify-between transition cursor-pointer rarity-${s.rarity} ${isSelected ? 'ring-2 ring-blue-600 scale-[1.03]' : ''}`;
+        btn.innerHTML = `
+          <div class="w-full flex justify-between items-center text-[9px] font-extrabold">
+            <span>Lv.${s.level}</span>
+            <span class="px-1 rounded bg-black/10">×${s.count}</span>
+          </div>
+          <div class="font-math font-extrabold text-xl my-1">${s.sym}</div>
+          <div class="text-[8px] font-bold uppercase tracking-wider opacity-75">${RARITIES[s.rarity].name.slice(0, 4)}</div>
+        `;
+        btn.onclick = () => {
+          state.selectedStackKey = key;
+          renderInventoryGrid();
+          renderTileInspector();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderTileInspector() {
+      const box = document.getElementById('tileInspector');
+      const s = state.selectedStackKey ? state.inventory[state.selectedStackKey] : null;
+      if (!s) {
+        box.innerHTML = `<div class="text-xs text-slate-500">Tap any tile stack below to inspect stats and fuse duplicates + XP.</div>`;
+        return;
+      }
+
+      const rar = RARITIES[s.rarity];
+      const curStats = getEffectiveTileStats(s.sym, s.rarity, s.level);
+      const nextStats = getEffectiveTileStats(s.sym, s.rarity, s.level + 1);
+      const xpCost = getLevelUpXPCost(s.rarity, s.level);
+      const copyCost = getLevelUpCopyCost(s.rarity, s.level);
+      const availFodder = getAvailableFodderEquiv(s.sym, s.rarity);
+      const slotted = getSlottedCountInPresets(s.sym);
+
+      const canUpgrade = state.xp >= xpCost && availFodder >= copyCost - 1e-6;
+
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl border-2 flex items-center justify-center font-math font-extrabold text-2xl rarity-${s.rarity}">
+              ${s.sym}
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold text-sm text-slate-900">${rar.name} "${s.sym}"</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700">Lv.${s.level} → Lv.${s.level + 1}</span>
+              </div>
+              <div class="font-math text-[11px] text-slate-600 mt-1">
+                HP: <strong>${curStats.effHP.toFixed(0)}</strong>→${nextStats.effHP.toFixed(0)} |
+                DEF: <strong>${(curStats.effDEF * 100).toFixed(0)}%</strong>→${(nextStats.effDEF * 100).toFixed(0)}% |
+                ATK: <strong>${curStats.effATK.toFixed(0)}</strong>→${nextStats.effATK.toFixed(0)}
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 ml-auto">
+            <div class="text-right text-[11px] font-math">
+              <div class="${availFodder >= copyCost - 1e-6 ? 'text-emerald-700' : 'text-rose-600'} font-bold">
+                Fodder: ${availFodder.toFixed(2)} / ${copyCost}
+              </div>
+              <div class="${state.xp >= xpCost ? 'text-indigo-700' : 'text-rose-600'} font-bold">
+                XP: ${xpCost.toLocaleString()} ✦
+              </div>
+              ${slotted > 0 ? `<div class="text-[9px] text-amber-600">(${slotted} locked in presets)</div>` : ''}
+            </div>
+            <button id="upgradeSelectedTileBtn" type="button" ${canUpgrade ? '' : 'disabled'}
+              class="px-4 py-2.5 rounded-xl font-extrabold text-xs transition ${canUpgrade ? 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm cursor-pointer' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
+              Level Up
+            </button>
+          </div>
+        </div>
+      `;
+
+      const upBtn = document.getElementById('upgradeSelectedTileBtn');
+      if (upBtn && canUpgrade) {
+        upBtn.onclick = () => {
+          state.xp -= xpCost;
+          consumeFodderCopies(s.sym, s.rarity, copyCost);
+          s.level += 1;
+          refreshWorkshopUI();
+        };
+      }
+    }
+
+    function autoSuggestBlueprintsFromPool(silent = false) {
+      const avail = {};
+      for (const st of Object.values(state.inventory)) {
+        avail[st.sym] = (avail[st.sym] || 0) + st.count;
+      }
+
+      const candidates = [
+        ['x', '^', '2', '+', 'y', '^', '2', '=', '9'],
+        ['x', '^', '2', '+', 'y', '^', '2', '=', '4'],
+        ['r', '=', '4'],
+        ['r', '=', '3'],
+        ['y', '=', 's', 'i', 'n', '(', 'x', '-', 't', ')'],
+        ['y', '=', 'sin', '(', 'x', '-', 't', ')'],
+        ['y', '=', 'cos', '(', 'x', '+', 't', ')'],
+        ['y', '=', 't', 'x'],
+        ['y', '=', '2', 'x'],
+        ['y', '=', 'x'],
+        ['x', '=', '3'],
+        ['y', '=', '3']
+      ];
+
+      const canBuild = (tokens) => {
+        const need = {};
+        for (const t of tokens) need[t] = (need[t] || 0) + 1;
+        return Object.entries(need).every(([sym, cnt]) => (avail[sym] || 0) >= cnt);
+      };
+
+      const built = [[], [], []];
+      let slot = 0;
+
+      for (const cand of candidates) {
+        if (slot >= 3) break;
+        if (canBuild(cand)) {
+          built[slot++] = [...cand];
+        }
+      }
+
+      if (slot === 0) {
+        const coords = ['y', 'x', 'r'].filter(c => avail[c] >= 1);
+        const rels = ['=', '<=', '>=', '<', '>'].filter(r => avail[r] >= 1);
+        const vals = ['t', 'e', 'π', '4', '3', '2', '1', 'x'].filter(v => avail[v] >= 1 && v !== coords[0]);
+        if (coords.length > 0 && rels.length > 0 && vals.length > 0) {
+          built[0] = [coords[0], rels[0], vals[0]];
+        } else if (avail['x'] >= 1) {
+          built[0] = ['x'];
+        }
+      }
+
+      state.presets = built;
+      if (!silent) renderPresetList();
+    }
+
+    function renderPresetList() {
+      const container = document.getElementById('presetList');
+      container.innerHTML = '';
+
+      const availablePerSym = {};
+      for (const st of Object.values(state.inventory)) {
+        availablePerSym[st.sym] = (availablePerSym[st.sym] || 0) + st.count;
+      }
+
+      state.presets.forEach((tokens, idx) => {
+        const exprStr = tokens.join('');
+        const isEditing = state.editingPresetIndex === idx;
+        const card = document.createElement('div');
+        card.className = `p-4 rounded-2xl border-2 transition ${isEditing ? 'border-blue-500 bg-blue-50/40' : 'border-slate-200 bg-white'}`;
+
+        const valid = tokens.length > 0 && compileEquation(tokens) !== null;
+        const ownedTokens = Object.entries(availablePerSym)
+          .filter(([sym, cnt]) => cnt > 0)
+          .sort((a, b) => a[0].localeCompare(b[0]));
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-lg bg-[#1B2A4A] text-white font-math font-bold text-xs">Slot [${idx + 1}]</span>
+              <span class="text-[11px] font-bold ${valid ? 'text-emerald-600' : (tokens.length === 0 ? 'text-slate-400' : 'text-amber-600')}">
+                ${valid ? '✓ Valid Equation' : (tokens.length === 0 ? 'Empty' : 'Incomplete')}
+              </span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${isEditing ? `<button data-preset-bs="${idx}" type="button" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs cursor-pointer">⌫</button>` : ''}
+              <button data-preset-clear="${idx}" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-700 font-bold text-xs cursor-pointer">
+                Clear
+              </button>
+              <button data-preset-edit="${idx}" type="button" class="px-3 py-1 rounded-lg ${isEditing ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-800'} font-bold text-xs cursor-pointer">
+                ${isEditing ? 'Done' : 'Edit Tiles'}
+              </button>
+            </div>
+          </div>
+
+          <div class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 font-math text-sm font-bold text-slate-900 flex flex-wrap items-center gap-1">
+            ${tokens.length > 0
+              ? tokens.map(t => `<span class="px-1.5 py-0.5 rounded bg-white border border-slate-300">${t}</span>`).join('')
+              : '<span class="text-slate-400 font-normal text-xs italic">Tap "Edit Tiles" to assemble from your owned pool</span>'}
+          </div>
+
+          ${isEditing ? `
+            <div class="mt-3 pt-3 border-t border-blue-200">
+              <div class="text-[10px] font-bold uppercase text-blue-700 mb-1.5">Tap owned tiles to add to Slot [${idx + 1}]:</div>
+              <div class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto">
+                ${ownedTokens.length > 0 ? ownedTokens.map(([sym, totalCnt]) => {
+                  const usedInThis = tokens.filter(t => t === sym).length;
+                  const rem = totalCnt - usedInThis;
+                  return `<button data-add-sym="${sym}" data-target-slot="${idx}" type="button" ${rem <= 0 ? 'disabled' : ''}
+                    class="px-2.5 py-1.5 rounded-xl border font-math text-xs font-bold ${rem > 0 ? 'bg-white border-slate-300 hover:border-blue-500 text-slate-900 cursor-pointer' : 'bg-slate-100 border-slate-200 text-slate-300 cursor-not-allowed'}">
+                    ${sym} <span class="text-[10px] opacity-70">×${rem}</span>
+                  </button>`;
+                }).join('') : '<span class="text-xs text-slate-400">Draft tiles on the Summon page first!</span>'}
+              </div>
+            </div>
+          ` : ''}
+        `;
+        container.appendChild(card);
+      });
+
+      document.querySelectorAll('[data-preset-edit]').forEach(btn => {
+        btn.onclick = () => {
+          const i = Number(btn.dataset.presetEdit);
+          state.editingPresetIndex = state.editingPresetIndex === i ? null : i;
+          renderPresetList();
+        };
+      });
+      document.querySelectorAll('[data-preset-bs]').forEach(btn => {
+        btn.onclick = () => {
+          const i = Number(btn.dataset.presetBs);
+          state.presets[i].pop();
+          renderPresetList();
+        };
+      });
+      document.querySelectorAll('[data-preset-clear]').forEach(btn => {
+        btn.onclick = () => {
+          const i = Number(btn.dataset.presetClear);
+          state.presets[i] = [];
+          renderPresetList();
+        };
+      });
+      document.querySelectorAll('[data-add-sym]').forEach(btn => {
+        btn.onclick = () => {
+          const slot = Number(btn.dataset.targetSlot);
+          state.presets[slot].push(btn.dataset.addSym);
+          renderPresetList();
+        };
+      });
+    }
+
+    // =========================================================================
+    // 6. GRAPHING CALCULATOR AST PARSER (COMPLEX a+bi, exp, SHORTHAND) & SAMPLER
+    // =========================================================================
+    const MULTI_CHAR_SYMBOLS = ['floor', 'ceil', 'sin', 'cos', 'tan', 'abs', 'log', 'exp', 'mod', 'ln', '<=', '>='];
+
+    const C = {
+      add: (a, b) => [a[0] + b[0], a[1] + b[1]],
+      sub: (a, b) => [a[0] - b[0], a[1] - b[1]],
+      mul: (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]],
+      div: (a, b) => {
+        const d = b[0] * b[0] + b[1] * b[1];
+        if (d < 1e-12) return [NaN, NaN];
+        return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d];
+      },
+      pow: (a, b) => {
+        if (a[0] === 0 && a[1] === 0) {
+          if (b[0] === 0 && b[1] === 0) return [1, 0];
+          return b[0] > 0 ? [0, 0] : [NaN, NaN];
+        }
+        if (Math.abs(b[1]) < 1e-9 && Number.isInteger(b[0]) && Math.abs(b[0]) <= 16) {
+          let n = b[0];
+          let base = n < 0 ? C.div([1, 0], a) : a;
+          n = Math.abs(n);
+          let res = [1, 0];
+          while (n > 0) {
+            if (n & 1) res = C.mul(res, base);
+            base = C.mul(base, base);
+            n >>= 1;
+          }
+          return res;
+        }
+        const r = Math.hypot(a[0], a[1]);
+        const th = Math.atan2(a[1], a[0]);
+        const lnR = Math.log(r);
+        const mag = Math.exp(b[0] * lnR - b[1] * th);
+        const ang = b[0] * th + b[1] * lnR;
+        return [mag * Math.cos(ang), mag * Math.sin(ang)];
+      },
+      sqrt: (a) => {
+        const r = Math.hypot(a[0], a[1]);
+        const mag = Math.sqrt(r);
+        const ang = Math.atan2(a[1], a[0]) * 0.5;
+        return [mag * Math.cos(ang), mag * Math.sin(ang)];
+      },
+      cbrt: (a) => {
+        if (Math.abs(a[1]) < 1e-9) return [Math.cbrt(a[0]), 0];
+        const r = Math.hypot(a[0], a[1]);
+        const mag = Math.cbrt(r);
+        const ang = Math.atan2(a[1], a[0]) / 3;
+        return [mag * Math.cos(ang), mag * Math.sin(ang)];
+      },
+      exp: (a) => {
+        const clampedRe = Math.max(-30, Math.min(30, a[0]));
+        const m = Math.exp(clampedRe);
+        return [m * Math.cos(a[1]), m * Math.sin(a[1])];
+      },
+      ln: (a) => {
+        const r = Math.max(1e-8, Math.hypot(a[0], a[1]));
+        return [Math.log(r), Math.atan2(a[1], a[0])];
+      },
+      log10: (a) => {
+        const l = C.ln(a);
+        const invLn10 = 1 / Math.LN10;
+        return [l[0] * invLn10, l[1] * invLn10];
+      },
+      sin: (a) => [Math.sin(a[0]) * Math.cosh(Math.max(-12, Math.min(12, a[1]))), Math.cos(a[0]) * Math.sinh(Math.max(-12, Math.min(12, a[1])))],
+      cos: (a) => [Math.cos(a[0]) * Math.cosh(Math.max(-12, Math.min(12, a[1]))), -Math.sin(a[0]) * Math.sinh(Math.max(-12, Math.min(12, a[1])))],
+      tan: (a) => C.div(C.sin(a), C.cos(a)),
+      abs: (a) => [Math.hypot(a[0], a[1]), 0],
+      floor: (a) => [Math.floor(a[0]), Math.floor(a[1])],
+      ceil: (a) => [Math.ceil(a[0]), Math.ceil(a[1])],
+      mod: (a, b) => {
+        const m = Math.abs(b[0]) < 1e-8 ? 1 : b[0];
+        return [((a[0] % m) + m) % m, 0];
+      },
+      fact: (a) => {
+        const n = Math.min(12, Math.max(0, Math.round(Math.hypot(a[0], a[1]))));
+        let res = 1;
+        for (let k = 2; k <= n; k++) res *= k;
+        return [res, 0];
+      }
+    };
+
+    const UNARY_FUNCS = new Set(['√', '∛', 'sin', 'cos', 'tan', 'abs', 'log', 'ln', 'exp', 'floor', 'ceil']);
+    const VALUE_TOKENS = new Set(['x', 'y', 'z', 'r', 'θ', 't', 'e', 'π', 'φ', 'τ', 'i', 'a', 'b', 'c', 'k', 'n', 'm', 'Δ', 'δ']);
+
+    function buildComplexAST(tokList) {
+      const isEnd = (t) => /^[0-9]+$/.test(t) || VALUE_TOKENS.has(t) || t === ')' || t === '!';
+      const isStart = (t) => /^[0-9]+$/.test(t) || VALUE_TOKENS.has(t) || t === '(' || UNARY_FUNCS.has(t);
+
+      const stream = [];
+      for (let idx = 0; idx < tokList.length; idx++) {
+        const cur = tokList[idx];
+        if (idx > 0 && isEnd(tokList[idx - 1]) && isStart(cur)) {
+          stream.push('*');
+        }
+        stream.push(cur);
+      }
+
+      let pos = 0;
+      const peek = () => stream[pos];
+      const consume = () => stream[pos++];
+
+      function parseExpr() {
+        let node = parseTerm();
+        while (peek() === '+' || peek() === '-' || peek() === '±') {
+          const op = consume();
+          const right = parseTerm();
+          node = { type: 'bin', op: op === '±' ? '+' : op, left: node, right };
+        }
+        return node;
+      }
+
+      function parseTerm() {
+        let node = parseUnary();
+        while (peek() === '*' || peek() === '/' || peek() === 'mod') {
+          const op = consume();
+          const right = parseUnary();
+          node = { type: 'bin', op, left: node, right };
+        }
+        return node;
+      }
+
+      function parseUnary() {
+        if (peek() === '+') {
+          consume();
+          return parseUnary();
+        }
+        if (peek() === '-' || peek() === '±') {
+          consume();
+          return { type: 'neg', arg: parseUnary() };
+        }
+        return parsePower();
+      }
+
+      function parsePower() {
+        const base = parsePostfix();
+        if (peek() === '^') {
+          consume();
+          const exp = parseUnary();
+          return { type: 'bin', op: '^', left: base, right: exp };
+        }
+        return base;
+      }
+
+      function parsePostfix() {
+        let node = parsePrimary();
+        while (peek() === '!') {
+          consume();
+          node = { type: 'fact', arg: node };
+        }
+        return node;
+      }
+
+      function parsePrimary() {
+        const tok = peek();
+        if (!tok) throw new Error('Unexpected end');
+
+        if (/^[0-9]+$/.test(tok)) {
+          consume();
+          return { type: 'const', val: [Number(tok), 0] };
+        }
+
+        if (tok === '(') {
+          consume();
+          const inner = parseExpr();
+          if (peek() === ')') consume();
+          return inner;
+        }
+
+        if (UNARY_FUNCS.has(tok)) {
+          const fn = consume();
+          const arg = peek() === '(' ? parsePrimary() : parseUnary();
+          return { type: 'func', fn, arg };
+        }
+
+        if (VALUE_TOKENS.has(tok)) {
+          consume();
+          return { type: 'var', name: tok };
+        }
+
+        throw new Error('Unexpected token ' + tok);
+      }
+
+      const ast = parseExpr();
+      if (pos < stream.length) throw new Error('Trailing tokens');
+      return ast;
+    }
+
+    function evalComplexAST(node, env) {
+      switch (node.type) {
+        case 'const': return node.val;
+        case 'var': {
+          switch (node.name) {
+            case 'x': return [env.x, 0];
+            case 'y': return [env.y, 0];
+            case 'z': return [env.x, env.y];
+            case 'r': return [Math.hypot(env.x, env.y), 0];
+            case 'θ': return [Math.atan2(env.y, env.x), 0];
+            case 't': return [env.t, 0];
+            case 'i': return [0, 1];
+            case 'e': return [Math.E, 0];
+            case 'π': return [Math.PI, 0];
+            case 'φ': return [1.61803398875, 0];
+            case 'τ': return [2 * Math.PI, 0];
+            case 'a': return [1, 0];
+            case 'b': return [2, 0];
+            case 'c': return [1, 0];
+            case 'k': return [2, 0];
+            case 'n': return [2, 0];
+            case 'm': return [1, 0];
+            case 'Δ': return [1, 0];
+            case 'δ': return [0.5, 0];
+            default: return [0, 0];
+          }
+        }
+        case 'neg': {
+          const v = evalComplexAST(node.arg, env);
+          return [-v[0], -v[1]];
+        }
+        case 'fact': return C.fact(evalComplexAST(node.arg, env));
+        case 'func': {
+          const v = evalComplexAST(node.arg, env);
+          switch (node.fn) {
+            case '√': return C.sqrt(v);
+            case '∛': return C.cbrt(v);
+            case 'exp': return C.exp(v);
+            case 'ln': return C.ln(v);
+            case 'log': return C.log10(v);
+            case 'sin': return C.sin(v);
+            case 'cos': return C.cos(v);
+            case 'tan': return C.tan(v);
+            case 'abs': return C.abs(v);
+            case 'floor': return C.floor(v);
+            case 'ceil': return C.ceil(v);
+            default: return v;
+          }
+        }
+        case 'bin': {
+          const l = evalComplexAST(node.left, env);
+          const r = evalComplexAST(node.right, env);
+          switch (node.op) {
+            case '+': return C.add(l, r);
+            case '-': return C.sub(l, r);
+            case '*': return C.mul(l, r);
+            case '/': return C.div(l, r);
+            case '^': return C.pow(l, r);
+            case 'mod': return C.mod(l, r);
+            default: return [NaN, NaN];
+          }
+        }
+      }
+    }
+
+    function compileEquation(tokens) {
+      if (!tokens || tokens.length === 0) return null;
+
+      const merged = [];
+      for (const tok of tokens) {
+        if (/^[0-9]$/.test(tok) && merged.length > 0 && /^[0-9]+$/.test(merged[merged.length - 1])) {
+          merged[merged.length - 1] += tok;
+        } else {
+          merged.push(tok);
+        }
+      }
+
+      const hasCoord = merged.some(t => ['x', 'y', 'z', 'r', 'θ'].includes(t));
+      if (!hasCoord) return null;
+
+      const relOps = ['<=', '>=', '=', '<', '>'];
+      let relIndex = -1;
+      let relOp = '=';
+      for (let i = 0; i < merged.length; i++) {
+        if (relOps.includes(merged[i])) {
+          if (relIndex !== -1) return null;
+          relIndex = i;
+          relOp = merged[i];
+        }
+      }
+
+      let lhsTokens, rhsTokens;
+      if (relIndex === -1) {
+        if (merged.includes('y')) return null;
+        lhsTokens = ['y'];
+        rhsTokens = merged;
+      } else {
+        lhsTokens = merged.slice(0, relIndex);
+        rhsTokens = merged.slice(relIndex + 1);
+      }
+
+      if (lhsTokens.length === 0 || rhsTokens.length === 0) return null;
+
+      try {
+        const lhsAST = buildComplexAST(lhsTokens);
+        const rhsAST = buildComplexAST(rhsTokens);
+        const usesComplex = merged.includes('i') || merged.includes('z');
+
+        const evalResidual = (x, y, t) => {
+          const env = { x, y, t };
+          const l = evalComplexAST(lhsAST, env);
+          const r = evalComplexAST(rhsAST, env);
+          const re = l[0] - r[0];
+          const im = l[1] - r[1];
+          if (!Number.isFinite(re) || !Number.isFinite(im)) return NaN;
+          return Math.abs(im) > 1e-7 ? (re + im) : re;
+        };
+
+        let validCount = 0;
+        for (let sx = -4; sx <= 4; sx += 2) {
+          for (let sy = -4; sy <= 4; sy += 2) {
+            const v = evalResidual(sx, sy, 1);
+            if (Number.isFinite(v)) validCount++;
+          }
+        }
+        if (validCount === 0) return null;
+
+        const testInequality = (lx, ly, t) => {
+          const v = evalResidual(lx, ly, t);
+          if (!Number.isFinite(v)) return false;
+          if (relOp === '<' || relOp === '<=') return v <= 0;
+          if (relOp === '>' || relOp === '>=') return v >= 0;
+          return false;
+        };
+
+        const isDirectPolar = (lhsTokens.length === 1 && lhsTokens[0] === 'r' && !rhsTokens.some(t => ['x', 'y', 'z', 'r'].includes(t)));
+        const isExplicitY = (lhsTokens.length === 1 && lhsTokens[0] === 'y' && !rhsTokens.some(t => ['y', 'z', 'r', 'θ'].includes(t)));
+
+        return {
+          relOp,
+          isInequality: relOp !== '=',
+          isStrictInequality: relOp === '<' || relOp === '>',
+          usesComplex,
+          isExplicitY,
+          isDirectPolar,
+          evalResidual,
+          testInequality,
+          evalY: isExplicitY ? (x, t) => {
+            const r = evalComplexAST(rhsAST, { x, y: 0, t });
+            if (!Number.isFinite(r[0]) || !Number.isFinite(r[1])) return NaN;
+            return Math.abs(r[1]) > 1e-7 ? (r[0] + r[1]) : r[0];
+          } : null,
+          evalR: isDirectPolar ? (th, t) => {
+            const r = evalComplexAST(rhsAST, { x: Math.cos(th), y: Math.sin(th), t });
+            if (!Number.isFinite(r[0]) || !Number.isFinite(r[1])) return NaN;
+            return Math.abs(r[1]) > 1e-7 ? (r[0] + r[1]) : r[0];
+          } : null
+        };
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function sampleEquationGeometry(compiled, anchorX, anchorY, t) {
+      const segments = [];
+      const fillCells = [];
+      const range = 9.0;
+
+      if (compiled.isInequality) {
+        const fRes = 24;
+        const fStep = (range * 2) / fRes;
+        for (let ix = 0; ix < fRes; ix++) {
+          const lx = -range + (ix + 0.5) * fStep;
+          for (let iy = 0; iy < fRes; iy++) {
+            const ly = -range + (iy + 0.5) * fStep;
+            if (compiled.testInequality(lx, ly, t)) {
+              fillCells.push({
+                x: anchorX + lx - fStep * 0.5,
+                y: anchorY + ly - fStep * 0.5,
+                size: fStep
+              });
+            }
+          }
+        }
+      }
+
+      if (compiled.isDirectPolar && compiled.evalR) {
+        const steps = 108;
+        let prev = null;
+        for (let i = 0; i <= steps; i++) {
+          const th = (i / steps) * Math.PI * 2;
+          const r = compiled.evalR(th, t);
+          if (!Number.isFinite(r) || Math.abs(r) > 14) {
+            prev = null;
+            continue;
+          }
+          const pt = { x: anchorX + r * Math.cos(th), y: anchorY + r * Math.sin(th) };
+          if (prev) segments.push([prev, pt]);
+          prev = pt;
+        }
+        return { segments, fillCells };
+      }
+
+      if (compiled.isExplicitY && compiled.evalY) {
+        const steps = 96;
+        let prev = null;
+        for (let i = 0; i <= steps; i++) {
+          const lx = -range + (i / steps) * (range * 2);
+          const ly = compiled.evalY(lx, t);
+          if (!Number.isFinite(ly) || Math.abs(ly) > range * 1.3) {
+            prev = null;
+            continue;
+          }
+          const pt = { x: anchorX + lx, y: anchorY + ly };
+          if (prev && Math.hypot(pt.x - prev.x, pt.y - prev.y) < 3.5) {
+            segments.push([prev, pt]);
+          }
+          prev = pt;
+        }
+        return { segments, fillCells };
+      }
+
+      const res = 42;
+      const step = (range * 2) / res;
+      const grid = Array.from({ length: res + 1 }, () => new Float64Array(res + 1));
+
+      for (let ix = 0; ix <= res; ix++) {
+        const lx = -range + ix * step;
+        for (let iy = 0; iy <= res; iy++) {
+          const ly = -range + iy * step;
+          grid[ix][iy] = compiled.evalResidual(lx, ly, t);
+        }
+      }
+
+      const interp = (v1, v2) => {
+        if (Math.abs(v1 - v2) < 1e-9) return 0.5;
+        return Math.max(0, Math.min(1, v1 / (v1 - v2)));
+      };
+
+      for (let ix = 0; ix < res; ix++) {
+        const x0 = -range + ix * step;
+        const x1 = x0 + step;
+        for (let iy = 0; iy < res; iy++) {
+          const y0 = -range + iy * step;
+          const y1 = y0 + step;
+
+          const v00 = grid[ix][iy];
+          const v10 = grid[ix + 1][iy];
+          const v11 = grid[ix + 1][iy + 1];
+          const v01 = grid[ix][iy + 1];
+
+          if (!Number.isFinite(v00) || !Number.isFinite(v10) || !Number.isFinite(v11) || !Number.isFinite(v01)) continue;
+          if (Math.max(Math.abs(v00), Math.abs(v10), Math.abs(v11), Math.abs(v01)) > 250) continue;
+
+          const c0 = v00 > 0 ? 1 : 0;
+          const c1 = v10 > 0 ? 2 : 0;
+          const c2 = v11 > 0 ? 4 : 0;
+          const c3 = v01 > 0 ? 8 : 0;
+          const mask = c0 | c1 | c2 | c3;
+          if (mask === 0 || mask === 15) continue;
+
+          const pts = [];
+          if ((c0 ^ (c1 >> 1)) & 1) pts.push({ x: anchorX + x0 + interp(v00, v10) * step, y: anchorY + y0 });
+          if (((c1 >> 1) ^ (c2 >> 2)) & 1) pts.push({ x: anchorX + x1, y: anchorY + y0 + interp(v10, v11) * step });
+          if (((c2 >> 2) ^ (c3 >> 3)) & 1) pts.push({ x: anchorX + x0 + interp(v01, v11) * step, y: anchorY + y1 });
+          if (((c3 >> 3) ^ c0) & 1) pts.push({ x: anchorX + x0, y: anchorY + y0 + interp(v00, v01) * step });
+
+          if (pts.length >= 2) {
+            segments.push([pts[0], pts[1]]);
+            if (pts.length === 4) segments.push([pts[2], pts[3]]);
+          }
+        }
+      }
+
+      return { segments, fillCells };
+    }
+
+    // =========================================================================
+    // 7. ENDLESS ARENA RUNTIME ENGINE & REAL-TIME COOLDOWN RECOVERY
+    // =========================================================================
+    const arena = {
+      active: false,
+      darkGrid: false,
+      lastTime: 0,
+      simTime: 0,
+      focusSlow: false,
+      focusEnergy: 100,
+
+      player: {
+        x: 0, y: 0,
+        hp: 100, maxHp: 100,
+        def: 0.10, atk: 5, kbResist: 0.25,
+        speed: 6.0, radius: 0.42, invuln: 0
+      },
+
+      tiles: [],
+      builderIds: [],
+      activeEquations: [],
+      colorIdx: 0,
+
+      wave: 1,
+      waveTimer: 0,
+      waveDuration: 22,
+      spawnTimer: 0,
+      breatherTimer: 0,
+
+      enemies: [],
+      projectiles: [],
+      particles: [],
+      floatingTexts: [],
+
+      runShards: 0,
+      runXP: 0,
+      kills: 0,
+
+      keys: {},
+      joy: { active: false, pointerId: null, originX: 0, originY: 0, curX: 0, curY: 0, dx: 0, dy: 0 }
+    };
+
+    function enterArena() {
+      if (getTotalOwnedTileCount() === 0) return;
+
+      arena.tiles = [];
+      let uid = 1;
+      for (const stack of Object.values(state.inventory)) {
+        for (let i = 0; i < stack.count; i++) {
+          arena.tiles.push({
+            id: uid++,
+            sym: stack.sym,
+            rarity: stack.rarity,
+            level: stack.level,
+            state: 'ready',
+            cdRemaining: 0,
+            cdTotal: 0
+          });
+        }
+      }
+
+      arena.active = true;
+      arena.simTime = 0;
+      arena.focusSlow = false;
+      arena.focusEnergy = 100;
+      arena.builderIds = [];
+      arena.activeEquations = [];
+      arena.colorIdx = 0;
+
+      arena.player = {
+        x: 0, y: 0,
+        hp: 100, maxHp: 100,
+        def: 0.10, atk: 5, kbResist: 0.25,
+        speed: 6.0, radius: 0.42, invuln: 0
+      };
+
+      arena.wave = 1;
+      arena.waveTimer = 0;
+      arena.spawnTimer = 0.5;
+      arena.breatherTimer = 0;
+
+      arena.enemies = [];
+      arena.projectiles = [];
+      arena.particles = [];
+      arena.floatingTexts = [];
+      arena.runShards = 0;
+      arena.runXP = 0;
+      arena.kills = 0;
+      arena.joy.active = false;
+
+      document.getElementById('gameOverModal').classList.add('hidden');
+      showPage('arena');
+
+      if (window.innerWidth < 768 && state.presets.every(p => p.length === 0)) {
+        document.getElementById('desmosPanel').classList.remove('hidden');
+        document.getElementById('desmosPanel').classList.add('flex');
+      }
+
+      resizeCanvas();
+      refreshArenaUI();
+      arena.lastTime = performance.now();
+      requestAnimationFrame(gameLoop);
+    }
+
+    function returnToWorkshop() {
+      arena.active = false;
+      state.shards += arena.runShards;
+      state.xp += arena.runXP;
+      document.getElementById('gameOverModal').classList.add('hidden');
+      showPage('summon');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('arenaToast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 1800);
+    }
+
+    function segmentsIntersect(p1x, p1y, p2x, p2y, q1x, q1y, q2x, q2y) {
+      const ccw = (ax, ay, bx, by, cx, cy) => (cy - ay) * (bx - ax) > (by - ay) * (cx - ax);
+      return (ccw(p1x, p1y, q1x, q1y, q2x, q2y) !== ccw(p2x, p2y, q1x, q1y, q2x, q2y)) &&
+             (ccw(p1x, p1y, p2x, p2y, q1x, q1y) !== ccw(p1x, p1y, p2x, p2y, q2x, q2y));
+    }
+
+    function pointToSegmentDist(px, py, ax, ay, bx, by) {
+      const dx = bx - ax, dy = by - ay;
+      const lenSq = dx * dx + dy * dy;
+      let t = 0;
+      if (lenSq > 1e-8) {
+        t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / lenSq));
+      }
+      const cx = ax + t * dx, cy = ay + t * dy;
+      return { dist: Math.hypot(px - cx, py - cy), cx, cy };
+    }
+
+    // =========================================================================
+    // 8. DESMOS EXPRESSION BUILDER, CASTING & TOP-RIGHT '×' RECALL
+    // =========================================================================
+    function getBuilderTiles() {
+      return arena.builderIds
+        .map(id => arena.tiles.find(t => t.id === id))
+        .filter(t => t && t.state === 'ready');
+    }
+
+    function addTileToBuilder(tileId) {
+      const tile = arena.tiles.find(t => t.id === tileId);
+      if (!tile || tile.state !== 'ready') return;
+      if (arena.builderIds.includes(tileId)) return;
+      arena.builderIds.push(tileId);
+      refreshArenaUI();
+    }
+
+    function addSymbolToBuilderByKeyboard(sym) {
+      const candidates = arena.tiles
+        .filter(t => t.sym === sym && t.state === 'ready' && !arena.builderIds.includes(t.id))
+        .sort((a, b) => b.rarity - a.rarity || b.level - a.level);
+      if (candidates.length > 0) {
+        arena.builderIds.push(candidates[0].id);
+        refreshArenaUI();
+      } else {
+        showToast(`No Ready "${sym}" tile available!`);
+      }
+    }
+
+    function castEquationFromTileInstances(tileList) {
+      if (tileList.length === 0) return false;
+      const tokens = tileList.map(t => t.sym);
+      const compiled = compileEquation(tokens);
+      if (!compiled) {
+        showToast('Needs valid syntax & x, y, z, r, or θ!');
+        return false;
+      }
+
+      const stats = computeEquationStats(tileList);
+      const color = CURVE_COLORS[arena.colorIdx % CURVE_COLORS.length];
+      arena.colorIdx++;
+
+      tileList.forEach(t => { t.state = 'deployed'; });
+      const geom = sampleEquationGeometry(compiled, arena.player.x, arena.player.y, 0);
+
+      const eqObj = {
+        id: Date.now() + Math.random(),
+        expr: tokens.join(''),
+        tileIds: tileList.map(t => t.id),
+        compiled,
+        stats,
+        hp: stats.maxHP,
+        maxHp: stats.maxHP,
+        anchorX: arena.player.x,
+        anchorY: arena.player.y,
+        castTime: arena.simTime,
+        color,
+        segments: geom.segments,
+        fillCells: geom.fillCells,
+        hitCooldowns: new Map()
+      };
+
+      arena.activeEquations.push(eqObj);
+      arena.builderIds = [];
+      refreshArenaUI();
+      return true;
+    }
+
+    function plotBuilderEquation() {
+      castEquationFromTileInstances(getBuilderTiles());
+    }
+
+    function castPresetBlueprint(presetIdx) {
+      const tokens = state.presets[presetIdx];
+      if (!tokens || tokens.length === 0) {
+        showToast(`Preset [${presetIdx + 1}] is empty!`);
+        return;
+      }
+
+      const usedIds = new Set();
+      const matchedTiles = [];
+      for (const sym of tokens) {
+        const found = arena.tiles
+          .filter(t => t.sym === sym && t.state === 'ready' && !usedIds.has(t.id))
+          .sort((a, b) => b.rarity - a.rarity || b.level - a.level)[0];
+        if (!found) {
+          showToast(`Missing Ready "${sym}" tile for Preset [${presetIdx + 1}]`);
+          return;
+        }
+        usedIds.add(found.id);
+        matchedTiles.push(found);
+      }
+
+      castEquationFromTileInstances(matchedTiles);
+    }
+
+    function removeEquation(eqId, isRecall = true) {
+      const idx = arena.activeEquations.findIndex(e => e.id === eqId);
+      if (idx === -1) return;
+      const eq = arena.activeEquations[idx];
+      arena.activeEquations.splice(idx, 1);
+
+      const cd = isRecall ? 2.5 : 5.0;
+      eq.tileIds.forEach(tid => {
+        const tile = arena.tiles.find(t => t.id === tid);
+        if (tile) {
+          tile.state = 'cooldown';
+          tile.cdRemaining = cd;
+          tile.cdTotal = cd;
+        }
+      });
+
+      if (!isRecall) {
+        for (let i = 0; i < eq.segments.length; i += 3) {
+          spawnParticles(eq.segments[i][0].x, eq.segments[i][0].y, eq.color, 3);
+        }
+      }
+      refreshArenaUI();
+    }
+
+    function refreshArenaUI() {
+      const list = document.getElementById('activeExpressionList');
+      document.getElementById('activeCurveCount').textContent = arena.activeEquations.length;
+      document.getElementById('mobileCurveBadge').textContent = arena.activeEquations.length;
+      list.innerHTML = '';
+
+      for (let p = 0; p < 3; p++) {
+        const lbl = document.getElementById(`qpLabel${p}`);
+        if (lbl) {
+          const str = state.presets[p].join('');
+          lbl.textContent = str ? (str.length > 10 ? str.slice(0, 9) + '…' : str) : 'Empty';
+        }
+      }
+
+      arena.activeEquations.forEach((eq) => {
+        const hpPct = Math.max(0, Math.min(100, (eq.hp / eq.maxHp) * 100));
+        const row = document.createElement('div');
+        row.className = 'relative p-2.5 pr-8 bg-white hover:bg-slate-50 transition';
+        row.innerHTML = `
+          <button data-close-eq="${eq.id}" type="button" title="Close line & recall tiles (2.5s CD)"
+            class="close-eq-btn absolute top-1.5 right-1.5 w-6 h-6 rounded-md flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 font-bold text-base leading-none cursor-pointer">
+            ×
+          </button>
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full shrink-0" style="background:${eq.color}"></span>
+            <span class="font-math font-bold text-xs text-slate-900 truncate">${eq.expr}</span>
+          </div>
+          <div class="flex items-center justify-between text-[10px] mt-1">
+            <span class="font-bold px-1.5 py-0.2 rounded ${eq.stats.isAttack ? 'bg-rose-100 text-rose-700' : 'bg-blue-100 text-blue-700'}">
+              ${eq.stats.isAttack ? `ATK ${eq.stats.atk.toFixed(0)}` : `DEF ${Math.round(eq.stats.defEff * 100)}%`}
+              ${eq.stats.kbUnits > 0 ? ` • KB ${eq.stats.kbUnits.toFixed(1)}u` : ''}
+            </span>
+            <span class="font-math text-slate-500">${Math.ceil(eq.hp)}/${Math.ceil(eq.maxHp)}</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden mt-1">
+            <div class="h-full transition-all duration-100" style="width:${hpPct}%; background:${eq.color}"></div>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+
+      document.querySelectorAll('.close-eq-btn').forEach(btn => {
+        btn.onclick = () => removeEquation(Number(btn.dataset.closeEq), true);
+      });
+
+      const bTiles = getBuilderTiles();
+      const bDisp = document.getElementById('builderDisplay');
+      const pStats = document.getElementById('previewStatsBox');
+      const plotBtn = document.getElementById('plotEquationBtn');
+
+      if (bTiles.length === 0) {
+        bDisp.innerHTML = `<span class="text-slate-400 text-[11px] italic">Tap tiles below to build...</span>`;
+        pStats.innerHTML = `<span class="text-slate-400">Preview plots around you live</span>`;
+        plotBtn.disabled = true;
+      } else {
+        bDisp.innerHTML = bTiles.map(t =>
+          `<span class="px-1 rounded border text-xs font-bold rarity-${t.rarity}">${t.sym}</span>`
+        ).join('');
+
+        const compiled = compileEquation(bTiles.map(t => t.sym));
+        const st = computeEquationStats(bTiles);
+        if (compiled && st) {
+          plotBtn.disabled = false;
+          const modeLabel = compiled.isInequality
+            ? (st.isAttack ? 'HAZARD ZONE' : 'SLOW BASTION')
+            : (st.isAttack ? 'ATK CURVE' : 'DEF WALL');
+          pStats.innerHTML = `
+            <span class="font-bold ${st.isAttack ? 'text-rose-600' : 'text-blue-600'}">
+              ${modeLabel}${compiled.usesComplex ? ' [ℂ]' : ''}
+            </span>
+            <span>HP:${Math.round(st.maxHP)} DEF:${Math.round(st.defEff * 100)}% ATK:${Math.round(st.atk)}</span>
+          `;
+        } else {
+          plotBtn.disabled = true;
+          pStats.innerHTML = `<span class="text-amber-600 font-semibold">Needs valid coords (x,y,z,r,θ) &amp; syntax</span>`;
+        }
+      }
+
+      renderArenaTileTray();
+    }
+
+    function renderArenaTileTray() {
+      const tray = document.getElementById('arenaTileTray');
+      tray.innerHTML = '';
+
+      const sorted = [...arena.tiles].sort((a, b) => {
+        const order = { ready: 0, cooldown: 1, deployed: 2 };
+        return order[a.state] - order[b.state] || a.sym.localeCompare(b.sym) || b.rarity - a.rarity;
+      });
+
+      let readyCount = 0;
+      sorted.forEach(t => {
+        if (t.state === 'ready') readyCount++;
+        const inBuilder = arena.builderIds.includes(t.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+
+        let stateClass = '';
+        let badge = `L${t.level}`;
+        if (t.state === 'deployed') {
+          stateClass = 'opacity-35 cursor-not-allowed grayscale';
+          badge = 'ACT';
+        } else if (t.state === 'cooldown') {
+          stateClass = 'opacity-65 cursor-not-allowed ring-1 ring-amber-400';
+          badge = `${t.cdRemaining.toFixed(1)}s`;
+        } else if (inBuilder) {
+          stateClass = 'ring-2 ring-blue-600 -translate-y-0.5';
+        } else {
+          stateClass = 'active:scale-95 cursor-pointer';
+        }
+
+        btn.className = `px-2.5 py-1.5 rounded-xl border text-xs font-math font-bold flex items-center gap-1 transition rarity-${t.rarity} ${stateClass}`;
+        btn.innerHTML = `<span>${t.sym}</span><span class="text-[9px] opacity-80">${badge}</span>`;
+        if (t.state === 'ready') {
+          btn.onclick = () => {
+            if (window.innerWidth < 768) {
+              const panel = document.getElementById('desmosPanel');
+              panel.classList.remove('hidden');
+              panel.classList.add('flex');
+            }
+            if (inBuilder) {
+              arena.builderIds = arena.builderIds.filter(id => id !== t.id);
+              refreshArenaUI();
+            } else {
+              addTileToBuilder(t.id);
+            }
+          };
+        }
+        tray.appendChild(btn);
+      });
+
+      document.getElementById('traySummary').textContent = `Ready: ${readyCount}/${arena.tiles.length}`;
+    }
+
+    // =========================================================================
+    // 9. ENDLESS WAVE SPAWNER & SWEPT SOLID WALL COLLISION SOLVER
+    // =========================================================================
+    function spawnEnemy(typeDef, overrideX = null, overrideY = null) {
+      const w = arena.wave;
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 16 + Math.random() * 4;
+      const x = overrideX !== null ? overrideX : arena.player.x + Math.cos(angle) * dist;
+      const y = overrideY !== null ? overrideY : arena.player.y + Math.sin(angle) * dist;
+
+      const maxHp = typeDef.hp * (1 + (w - 1) * typeDef.hpG);
+      const def = Math.min(0.85, typeDef.def + (w - 1) * typeDef.defG);
+      const atk = typeDef.atk * (1 + (w - 1) * typeDef.atkG);
+
+      arena.enemies.push({
+        uid: Math.random(),
+        type: typeDef,
+        x, y,
+        hp: maxHp,
+        maxHp,
+        def,
+        atk,
+        kbRes: typeDef.kbRes,
+        speed: typeDef.speed,
+        radius: typeDef.radius,
+        aiTimer: Math.random() * 6
+      });
+    }
+
+    function updateWaveSpawner(dt) {
+      if (arena.breatherTimer > 0) {
+        arena.breatherTimer -= dt;
+        if (arena.breatherTimer <= 0) {
+          arena.breatherTimer = 0;
+          showToast(`Wave ${arena.wave} — Swarm Resumes!`);
+        }
+        return;
+      }
+
+      arena.waveTimer += dt;
+      if (arena.waveTimer >= arena.waveDuration) {
+        arena.waveTimer = 0;
+        arena.wave += 1;
+
+        arena.player.def = Math.min(0.90, 0.10 + (arena.wave - 1) * 0.015);
+        arena.player.kbResist = Math.min(0.75, 0.25 + (arena.wave - 1) * 0.02);
+        arena.runShards += 5;
+
+        if (arena.wave % 9 === 0) {
+          spawnEnemy(ENEMY_TYPES.find(e => e.id === 'core'));
+          showToast(`APEX BOSS: Singularity Core (Wave ${arena.wave})!`);
+        } else if (arena.wave % 3 === 0) {
+          const sb = arena.wave % 6 === 0 ? 'weaver' : 'warden';
+          const sbDef = ENEMY_TYPES.find(e => e.id === sb);
+          spawnEnemy(sbDef);
+          showToast(`SUB-BOSS: ${sbDef.name}!`);
+        }
+      }
+
+      arena.spawnTimer -= dt;
+      if (arena.spawnTimer <= 0) {
+        const w = arena.wave;
+        const pool = [ENEMY_TYPES[0], ENEMY_TYPES[1], ENEMY_TYPES[2]];
+        if (w >= 2) pool.push(ENEMY_TYPES[3], ENEMY_TYPES[4]);
+        if (w >= 3) pool.push(ENEMY_TYPES[5], ENEMY_TYPES[6]);
+        if (w >= 5) pool.push(ENEMY_TYPES[7]);
+
+        const batch = Math.min(6, 1 + Math.floor(w * 0.45));
+        for (let i = 0; i < batch; i++) {
+          const pick = pool[Math.floor(Math.random() * pool.length)];
+          spawnEnemy(pick);
+        }
+        arena.spawnTimer = Math.max(0.75, 2.4 - w * 0.1);
+      }
+    }
+
+    function updateSimulation(rawDt) {
+      const timeScale = arena.focusSlow ? 0.25 : 1.0;
+      if (arena.focusSlow) {
+        arena.focusEnergy = Math.max(0, arena.focusEnergy - rawDt * 28);
+        if (arena.focusEnergy <= 0) arena.focusSlow = false;
+      } else {
+        arena.focusEnergy = Math.min(100, arena.focusEnergy + rawDt * 14);
+      }
+
+      const dt = rawDt * timeScale;
+      arena.simTime += dt;
+
+      let trayNeedsRefresh = false;
+      for (const t of arena.tiles) {
+        if (t.state === 'cooldown') {
+          t.cdRemaining -= rawDt;
+          if (t.cdRemaining <= 0) {
+            t.state = 'ready';
+            t.cdRemaining = 0;
+            trayNeedsRefresh = true;
+          }
+        }
+      }
+
+      const p = arena.player;
+      if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
+
+      let mx = 0, my = 0;
+      if (arena.keys['KeyW'] || arena.keys['ArrowUp']) my += 1;
+      if (arena.keys['KeyS'] || arena.keys['ArrowDown']) my -= 1;
+      if (arena.keys['KeyA'] || arena.keys['ArrowLeft']) mx -= 1;
+      if (arena.keys['KeyD'] || arena.keys['ArrowRight']) mx += 1;
+
+      if (mx !== 0 || my !== 0) {
+        const len = Math.hypot(mx, my);
+        p.x += (mx / len) * p.speed * dt;
+        p.y += (my / len) * p.speed * dt;
+      } else if (arena.joy.active) {
+        p.x += arena.joy.dx * p.speed * dt;
+        p.y += arena.joy.dy * p.speed * dt;
+      }
+
+      for (let q = arena.activeEquations.length - 1; q >= 0; q--) {
+        const eq = arena.activeEquations[q];
+        if (eq.stats.isAttack) {
+          const localT = arena.simTime - eq.castTime;
+          const geom = sampleEquationGeometry(eq.compiled, eq.anchorX, eq.anchorY, localT);
+          eq.segments = geom.segments;
+          eq.fillCells = geom.fillCells;
+
+          const dischargeRate = (eq.maxHp / 12.0) * Math.max(0.25, 1 - eq.stats.defEff * 0.5);
+          eq.hp -= dischargeRate * dt;
+          if (eq.hp <= 0) {
+            removeEquation(eq.id, false);
+            continue;
+          }
+        }
+        for (const [eUid, cd] of eq.hitCooldowns.entries()) {
+          if (cd - dt <= 0) eq.hitCooldowns.delete(eUid);
+          else eq.hitCooldowns.set(eUid, cd - dt);
+        }
+      }
+
+      updateWaveSpawner(dt);
+
+      for (let i = arena.enemies.length - 1; i >= 0; i--) {
+        const e = arena.enemies[i];
+        e.aiTimer += dt;
+
+        const prevX = e.x;
+        const prevY = e.y;
+
+        const dx = p.x - e.x;
+        const dy = p.y - e.y;
+        const distToPlayer = Math.max(0.001, Math.hypot(dx, dy));
+        const nx = dx / distToPlayer;
+        const ny = dy / distToPlayer;
+
+        let moveX = nx * e.speed;
+        let moveY = ny * e.speed;
+
+        if (e.type.id === 'skitter') {
+          const perp = Math.sin(e.aiTimer * 6) * 2.2;
+          moveX += -ny * perp;
+          moveY += nx * perp;
+        } else if (e.type.id === 'hopper') {
+          const burst = (Math.sin(e.aiTimer * 3.5) > 0.4) ? 2.1 : 0.35;
+          moveX *= burst;
+          moveY *= burst;
+        } else if (e.type.id === 'charger') {
+          if (e.aiTimer % 3.5 > 2.6) {
+            moveX *= 2.8;
+            moveY *= 2.8;
+          }
+        } else if (e.type.id === 'sniper') {
+          if (distToPlayer < 7.5) {
+            moveX = -nx * e.speed * 0.6;
+            moveY = -ny * e.speed * 0.6;
+          }
+          if (e.aiTimer >= 2.8) {
+            e.aiTimer = 0;
+            const axisX = Math.abs(dx) > Math.abs(dy) ? Math.sign(dx) : 0;
+            const axisY = Math.abs(dx) <= Math.abs(dy) ? Math.sign(dy) : 0;
+            arena.projectiles.push({
+              x: e.x, y: e.y, vx: axisX * 7.5, vy: axisY * 7.5,
+              atk: e.atk, radius: 0.22, life: 3.0, color: '#8b5cf6'
+            });
+          }
+        } else if (e.type.id === 'weaver') {
+          moveX = -ny * e.speed + (distToPlayer > 6 ? nx * 0.8 : -nx * 0.6);
+          moveY = nx * e.speed + (distToPlayer > 6 ? ny * 0.8 : -ny * 0.6);
+          if (e.aiTimer >= 3.2) {
+            e.aiTimer = 0;
+            for (let k = 0; k < 8; k++) {
+              const a = (k / 8) * Math.PI * 2;
+              arena.projectiles.push({
+                x: e.x, y: e.y, vx: Math.cos(a) * 5.5, vy: Math.sin(a) * 5.5,
+                atk: e.atk * 0.7, radius: 0.2, life: 2.5, color: '#9333ea'
+              });
+            }
+          }
+        } else if (e.type.id === 'core') {
+          const pull = 1.35 * (1 - p.kbResist);
+          p.x -= nx * pull * dt;
+          p.y -= ny * pull * dt;
+          if (e.aiTimer >= 2.6) {
+            e.aiTimer = 0;
+            for (let k = 0; k < 12; k++) {
+              const a = (k / 12) * Math.PI * 2 + arena.simTime;
+              arena.projectiles.push({
+                x: e.x, y: e.y, vx: Math.cos(a) * 6.2, vy: Math.sin(a) * 6.2,
+                atk: e.atk * 0.65, radius: 0.24, life: 3.0, color: '#be123c'
+              });
+            }
+          }
+        }
+
+        let kbDampen = 1.0;
+        for (const other of arena.enemies) {
+          if (other.type.id === 'wisp' && Math.hypot(other.x - e.x, other.y - e.y) < 3.5) {
+            kbDampen = 0.5;
+            break;
+          }
+        }
+
+        let speedZoneMult = 1.0;
+        for (let q = arena.activeEquations.length - 1; q >= 0; q--) {
+          const eq = arena.activeEquations[q];
+          if (!eq.compiled.isInequality) continue;
+          const lx = e.x - eq.anchorX;
+          const ly = e.y - eq.anchorY;
+          if (Math.abs(lx) <= 9.0 && Math.abs(ly) <= 9.0) {
+            const localT = eq.stats.isAttack ? (arena.simTime - eq.castTime) : 0;
+            if (eq.compiled.testInequality(lx, ly, localT)) {
+              if (!eq.stats.isAttack) {
+                speedZoneMult = Math.min(speedZoneMult, 0.55);
+                eq.hp -= e.atk * Math.max(0.10, 1 - eq.stats.defEff) * dt * 0.65;
+                if (eq.hp <= 0) removeEquation(eq.id, false);
+              } else if (!eq.hitCooldowns.has(e.uid)) {
+                eq.hitCooldowns.set(e.uid, 0.45);
+                const enemyMit = Math.max(0.15, 1 - e.def);
+                const complexBonus = eq.compiled.usesComplex ? 1.15 : 1.0;
+                const dmg = eq.stats.atk * 0.72 * complexBonus * enemyMit;
+                e.hp -= dmg;
+                spawnFloatingText(e.x, e.y + 0.4, `-${Math.round(dmg)}`, eq.color);
+                eq.hp -= Math.max(1.2, e.atk * 0.14 * Math.max(0.10, 1 - eq.stats.defEff));
+                if (eq.hp <= 0) removeEquation(eq.id, false);
+              }
+            }
+          }
+        }
+
+        e.x += moveX * speedZoneMult * dt;
+        e.y += moveY * speedZoneMult * dt;
+
+        const wallThickness = 0.18;
+        for (let q = arena.activeEquations.length - 1; q >= 0; q--) {
+          const eq = arena.activeEquations[q];
+          if (eq.compiled.isInequality && !eq.stats.isAttack) continue;
+
+          let hitSeg = null;
+          for (let s = 0; s < eq.segments.length; s++) {
+            const [a, b] = eq.segments[s];
+            const res = pointToSegmentDist(e.x, e.y, a.x, a.y, b.x, b.y);
+            if (res.dist <= e.radius + wallThickness) {
+              hitSeg = res;
+              break;
+            }
+            if (!eq.stats.isAttack && segmentsIntersect(prevX, prevY, e.x, e.y, a.x, a.y, b.x, b.y)) {
+              hitSeg = pointToSegmentDist(prevX, prevY, a.x, a.y, b.x, b.y);
+              break;
+            }
+          }
+
+          if (hitSeg) {
+            const effectiveKbRes = Math.min(0.95, e.kbRes + (1 - kbDampen) * 0.35);
+            const pushDist = eq.stats.kbUnits * (1 - effectiveKbRes) * kbDampen;
+
+            if (!eq.stats.isAttack) {
+              const minClearance = e.radius + wallThickness + 0.02;
+              let outX = prevX - hitSeg.cx;
+              let outY = prevY - hitSeg.cy;
+              let outLen = Math.hypot(outX, outY);
+              if (outLen < 1e-5) {
+                outX = e.x - hitSeg.cx;
+                outY = e.y - hitSeg.cy;
+                outLen = Math.max(1e-5, Math.hypot(outX, outY));
+              }
+              outX /= outLen;
+              outY /= outLen;
+
+              e.x = hitSeg.cx + outX * (minClearance + pushDist * 0.35);
+              e.y = hitSeg.cy + outY * (minClearance + pushDist * 0.35);
+
+              const dmgMult = Math.max(0.10, 1 - eq.stats.defEff);
+              const leechBonus = e.type.id === 'leech' ? 1.8 : 1.0;
+              eq.hp -= e.atk * dmgMult * leechBonus * dt * 2.2;
+              if (eq.hp <= 0) removeEquation(eq.id, false);
+            } else {
+              if (!eq.hitCooldowns.has(e.uid)) {
+                eq.hitCooldowns.set(e.uid, 0.35);
+                const enemyMit = Math.max(0.15, 1 - e.def);
+                const complexBonus = eq.compiled.usesComplex ? 1.15 : 1.0;
+                const dmg = eq.stats.atk * complexBonus * enemyMit;
+                e.hp -= dmg;
+                spawnFloatingText(e.x, e.y + 0.4, `-${Math.round(dmg)}`, eq.color);
+
+                if (pushDist > 0) {
+                  e.x -= nx * pushDist;
+                  e.y -= ny * pushDist;
+                }
+
+                const wearMult = Math.max(0.10, 1 - eq.stats.defEff);
+                eq.hp -= Math.max(2.0, e.atk * 0.22 * wearMult);
+                if (eq.hp <= 0) removeEquation(eq.id, false);
+              }
+            }
+          }
+        }
+
+        if (e.hp <= 0) {
+          arena.enemies.splice(i, 1);
+          arena.kills += 1;
+          arena.runShards += e.type.shards;
+          arena.runXP += e.type.xp;
+          spawnParticles(e.x, e.y, e.type.color, e.type.tier === 'small' ? 6 : 16);
+
+          if (e.type.tier === 'subboss' || e.type.tier === 'boss') {
+            arena.breatherTimer = e.type.tier === 'boss' ? 10.0 : 8.0;
+            const heal = Math.round(p.maxHp * 0.20);
+            p.hp = Math.min(p.maxHp, p.hp + heal);
+            showToast(`${e.type.name} Defeated! Breather (${arena.breatherTimer}s) +${heal} HP`);
+          }
+          continue;
+        }
+
+        if (Math.hypot(p.x - e.x, p.y - e.y) <= p.radius + e.radius) {
+          e.hp -= p.atk * dt * 2;
+          if (p.invuln <= 0) {
+            const pDmgMult = Math.max(0.10, 1 - p.def);
+            const taken = e.atk * pDmgMult;
+            p.hp = Math.max(0, p.hp - taken);
+            p.invuln = 0.6;
+            spawnFloatingText(p.x, p.y + 0.6, `-${Math.round(taken)}`, '#dc2626');
+            if (p.hp <= 0) {
+              triggerGameOver(false);
+              return;
+            }
+          }
+        }
+      }
+
+      for (let i = arena.projectiles.length - 1; i >= 0; i--) {
+        const proj = arena.projectiles[i];
+        const prevPx = proj.x, prevPy = proj.y;
+        proj.x += proj.vx * dt;
+        proj.y += proj.vy * dt;
+        proj.life -= dt;
+        if (proj.life <= 0) {
+          arena.projectiles.splice(i, 1);
+          continue;
+        }
+
+        let blocked = false;
+        for (let q = arena.activeEquations.length - 1; q >= 0; q--) {
+          const eq = arena.activeEquations[q];
+          if (eq.stats.isAttack) continue;
+          for (const [a, b] of eq.segments) {
+            if (
+              pointToSegmentDist(proj.x, proj.y, a.x, a.y, b.x, b.y).dist <= proj.radius + 0.16 ||
+              segmentsIntersect(prevPx, prevPy, proj.x, proj.y, a.x, a.y, b.x, b.y)
+            ) {
+              blocked = true;
+              eq.hp -= proj.atk * Math.max(0.10, 1 - eq.stats.defEff);
+              if (eq.hp <= 0) removeEquation(eq.id, false);
+              break;
+            }
+          }
+          if (blocked) break;
+        }
+        if (blocked) {
+          spawnParticles(proj.x, proj.y, proj.color, 4);
+          arena.projectiles.splice(i, 1);
+          continue;
+        }
+
+        if (Math.hypot(proj.x - p.x, proj.y - p.y) <= p.radius + proj.radius) {
+          arena.projectiles.splice(i, 1);
+          if (p.invuln <= 0) {
+            const taken = proj.atk * Math.max(0.10, 1 - p.def);
+            p.hp = Math.max(0, p.hp - taken);
+            p.invuln = 0.6;
+            spawnFloatingText(p.x, p.y + 0.6, `-${Math.round(taken)}`, '#dc2626');
+            if (p.hp <= 0) {
+              triggerGameOver(false);
+              return;
+            }
+          }
+        }
+      }
+
+      for (let i = arena.particles.length - 1; i >= 0; i--) {
+        const pt = arena.particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) arena.particles.splice(i, 1);
+      }
+      for (let i = arena.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = arena.floatingTexts[i];
+        ft.y += 1.2 * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) arena.floatingTexts.splice(i, 1);
+      }
+
+      updateArenaHUD(trayNeedsRefresh);
+    }
+
+    function spawnParticles(x, y, color, count) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 1.5 + Math.random() * 4.5;
+        arena.particles.push({
+          x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+          life: 0.35 + Math.random() * 0.25, color
+        });
+      }
+    }
+
+    function spawnFloatingText(x, y, text, color) {
+      arena.floatingTexts.push({ x, y, text, color, life: 0.65 });
+    }
+
+    function updateArenaHUD(trayNeedsRefresh) {
+      const p = arena.player;
+      document.getElementById('hudWave').textContent = arena.wave;
+      const phaseEl = document.getElementById('hudPhaseTag');
+      if (arena.breatherTimer > 0) {
+        phaseEl.textContent = `BREATHER ${arena.breatherTimer.toFixed(0)}s`;
+        phaseEl.className = 'text-[9px] font-bold text-emerald-600';
+      } else {
+        phaseEl.textContent = 'SWARM';
+        phaseEl.className = 'text-[9px] font-bold text-rose-600';
+      }
+
+      document.getElementById('hudPlayerDef').textContent = `(${Math.round(p.def * 100)}% DEF)`;
+      document.getElementById('hudHpText').textContent = `${Math.ceil(p.hp)}/${p.maxHp}`;
+      document.getElementById('hudHpBar').style.width = `${(p.hp / p.maxHp) * 100}%`;
+
+      document.getElementById('hudFocusPct').textContent = `${Math.round(arena.focusEnergy)}%`;
+      document.getElementById('hudFocusBar').style.width = `${arena.focusEnergy}%`;
+
+      document.getElementById('runShards').textContent = arena.runShards;
+      document.getElementById('runXP').textContent = arena.runXP;
+
+      const hasCoolingTiles = arena.tiles.some(t => t.state === 'cooldown');
+      if (trayNeedsRefresh || hasCoolingTiles || Math.floor(arena.simTime * 10) % 3 === 0) {
+        refreshArenaUI();
+      }
+    }
+
+    function triggerGameOver(manualRetreat = false) {
+      arena.active = false;
+      const badge = document.getElementById('goBadge');
+      const title = document.getElementById('goTitle');
+      if (manualRetreat) {
+        badge.textContent = 'END';
+        badge.className = 'w-12 h-12 rounded-2xl bg-blue-100 text-blue-700 font-math font-extrabold text-lg flex items-center justify-center mx-auto mb-3';
+        title.textContent = 'Run Concluded';
+      } else {
+        badge.textContent = 'HP=0';
+        badge.className = 'w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 font-math font-extrabold text-xl flex items-center justify-center mx-auto mb-3';
+        title.textContent = 'Run Terminated';
+      }
+
+      document.getElementById('goSummaryText').textContent =
+        `You survived to Wave ${arena.wave} and neutralized ${arena.kills} geometric threats.`;
+      document.getElementById('goShards').textContent = `+${arena.runShards} ◆`;
+      document.getElementById('goXP').textContent = `+${arena.runXP} ✦`;
+      document.getElementById('gameOverModal').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 10. COORDINATE CANVAS RENDERER
+    // =========================================================================
+    const canvas = document.getElementById('arenaCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function getPixelsPerUnit() {
+      return window.innerWidth < 640 ? 28 : 38;
+    }
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function worldToScreen(wx, wy) {
+      const ppu = getPixelsPerUnit();
+      const cx = canvas.width * (window.innerWidth < 768 ? 0.50 : 0.54);
+      const cy = canvas.height * 0.44;
+      return {
+        x: cx + (wx - arena.player.x) * ppu,
+        y: cy - (wy - arena.player.y) * ppu
+      };
+    }
+
+    function screenToWorld(sx, sy) {
+      const ppu = getPixelsPerUnit();
+      const cx = canvas.width * (window.innerWidth < 768 ? 0.50 : 0.54);
+      const cy = canvas.height * 0.44;
+      return {
+        x: arena.player.x + (sx - cx) / ppu,
+        y: arena.player.y - (sy - cy) / ppu
+      };
+    }
+
+    function renderArena() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const dark = arena.darkGrid;
+      const ppu = getPixelsPerUnit();
+
+      ctx.fillStyle = dark ? '#0f172a' : '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+
+      const topLeft = screenToWorld(0, 0);
+      const botRight = screenToWorld(w, h);
+      const minX = Math.floor(topLeft.x) - 1;
+      const maxX = Math.ceil(botRight.x) + 1;
+      const minY = Math.floor(botRight.y) - 1;
+      const maxY = Math.ceil(topLeft.y) + 1;
+
+      ctx.lineWidth = 1;
+      for (let gx = minX; gx <= maxX; gx++) {
+        const sx = worldToScreen(gx, 0).x;
+        const isMajor = gx % 5 === 0;
+        ctx.strokeStyle = dark
+          ? (isMajor ? 'rgba(148,163,184,0.22)' : 'rgba(148,163,184,0.08)')
+          : (isMajor ? 'rgba(100,116,139,0.25)' : 'rgba(148,163,184,0.16)');
+        ctx.beginPath();
+        ctx.moveTo(sx, 0);
+        ctx.lineTo(sx, h);
+        ctx.stroke();
+
+        if (isMajor && gx !== 0) {
+          const originY = Math.max(18, Math.min(h - 10, worldToScreen(0, 0).y + 14));
+          ctx.fillStyle = dark ? '#64748b' : '#94a3b8';
+          ctx.font = '10px "JetBrains Mono", monospace';
+          ctx.fillText(String(gx), sx + 3, originY);
+        }
+      }
+
+      for (let gy = minY; gy <= maxY; gy++) {
+        const sy = worldToScreen(0, gy).y;
+        const isMajor = gy % 5 === 0;
+        ctx.strokeStyle = dark
+          ? (isMajor ? 'rgba(148,163,184,0.22)' : 'rgba(148,163,184,0.08)')
+          : (isMajor ? 'rgba(100,116,139,0.25)' : 'rgba(148,163,184,0.16)');
+        ctx.beginPath();
+        ctx.moveTo(0, sy);
+        ctx.lineTo(w, sy);
+        ctx.stroke();
+
+        if (isMajor && gy !== 0) {
+          const originX = Math.max(8, Math.min(w - 28, worldToScreen(0, 0).x + 5));
+          ctx.fillStyle = dark ? '#64748b' : '#94a3b8';
+          ctx.font = '10px "JetBrains Mono", monospace';
+          ctx.fillText(String(gy), originX, sy - 3);
+        }
+      }
+
+      const worldOrigin = worldToScreen(0, 0);
+      ctx.strokeStyle = dark ? 'rgba(226, 232, 240, 0.45)' : 'rgba(15, 23, 42, 0.35)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(worldOrigin.x, 0);
+      ctx.lineTo(worldOrigin.x, h);
+      ctx.moveTo(0, worldOrigin.y);
+      ctx.lineTo(w, worldOrigin.y);
+      ctx.stroke();
+
+      // Active Plotted Curves & Shaded Inequality Zones
+      for (const eq of arena.activeEquations) {
+        ctx.save();
+        const hpRatio = Math.max(0.25, eq.hp / eq.maxHp);
+
+        if (eq.compiled.isInequality && eq.fillCells && eq.fillCells.length > 0) {
+          ctx.globalAlpha = 0.14 * hpRatio;
+          ctx.fillStyle = eq.color;
+          for (const cell of eq.fillCells) {
+            const p1 = worldToScreen(cell.x, cell.y + cell.size);
+            const p2 = worldToScreen(cell.x + cell.size, cell.y);
+            ctx.fillRect(p1.x, p1.y, p2.x - p1.x + 0.6, p2.y - p1.y + 0.6);
+          }
+        }
+
+        ctx.globalAlpha = 0.35 + 0.65 * hpRatio;
+        ctx.strokeStyle = eq.color;
+        ctx.lineWidth = eq.stats.isAttack ? 3.5 : 4.5;
+        ctx.lineCap = 'round';
+        if (eq.compiled.isStrictInequality) {
+          ctx.setLineDash([7, 6]);
+        }
+        if (eq.stats.isAttack) {
+          ctx.shadowColor = eq.color;
+          ctx.shadowBlur = 10;
+        }
+        ctx.beginPath();
+        for (const [a, b] of eq.segments) {
+          const sa = worldToScreen(a.x, a.y);
+          const sb = worldToScreen(b.x, b.y);
+          ctx.moveTo(sa.x, sa.y);
+          ctx.lineTo(sb.x, sb.y);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const anch = worldToScreen(eq.anchorX, eq.anchorY);
+        ctx.fillStyle = eq.color;
+        ctx.beginPath();
+        ctx.arc(anch.x, anch.y, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Live Preview Ghost around Player (0, 0)
+      const bTiles = getBuilderTiles();
+      if (bTiles.length > 0) {
+        const previewComp = compileEquation(bTiles.map(t => t.sym));
+        if (previewComp) {
+          const geom = sampleEquationGeometry(previewComp, arena.player.x, arena.player.y, arena.simTime);
+          ctx.save();
+          if (previewComp.isInequality && geom.fillCells.length > 0) {
+            ctx.fillStyle = dark ? 'rgba(96, 165, 250, 0.12)' : 'rgba(37, 99, 235, 0.10)';
+            for (const cell of geom.fillCells) {
+              const p1 = worldToScreen(cell.x, cell.y + cell.size);
+              const p2 = worldToScreen(cell.x + cell.size, cell.y);
+              ctx.fillRect(p1.x, p1.y, p2.x - p1.x + 0.6, p2.y - p1.y + 0.6);
+            }
+          }
+          ctx.strokeStyle = dark ? 'rgba(96, 165, 250, 0.55)' : 'rgba(37, 99, 235, 0.45)';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([6, 6]);
+          ctx.beginPath();
+          for (const [a, b] of geom.segments) {
+            const sa = worldToScreen(a.x, a.y);
+            const sb = worldToScreen(b.x, b.y);
+            ctx.moveTo(sa.x, sa.y);
+            ctx.lineTo(sb.x, sb.y);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Projectiles
+      for (const proj of arena.projectiles) {
+        const sp = worldToScreen(proj.x, proj.y);
+        ctx.fillStyle = proj.color;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, proj.radius * ppu, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Enemies
+      for (const e of arena.enemies) {
+        const sp = worldToScreen(e.x, e.y);
+        const r = e.radius * ppu;
+        ctx.save();
+        ctx.translate(sp.x, sp.y);
+        ctx.fillStyle = e.type.color;
+        ctx.strokeStyle = dark ? '#f8fafc' : '#0f172a';
+        ctx.lineWidth = 1.5;
+
+        ctx.beginPath();
+        const sides = e.type.shape === 'triangle' ? 3
+                    : e.type.shape === 'diamond' || e.type.shape === 'cube' ? 4
+                    : e.type.shape === 'hexagon' || e.type.shape === 'prism' ? 6
+                    : e.type.shape === 'star' ? 5 : 0;
+
+        if (sides > 0) {
+          for (let k = 0; k < sides; k++) {
+            const a = (k / sides) * Math.PI * 2 - Math.PI / 2;
+            const px = Math.cos(a) * r;
+            const py = Math.sin(a) * r;
+            if (k === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          ctx.arc(0, 0, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        if (e.hp < e.maxHp || e.type.tier !== 'small') {
+          const bw = Math.max(22, r * 1.8);
+          ctx.fillStyle = 'rgba(15,23,42,0.4)';
+          ctx.fillRect(-bw / 2, -r - 8, bw, 4);
+          ctx.fillStyle = '#10b981';
+          ctx.fillRect(-bw / 2, -r - 8, bw * Math.max(0, e.hp / e.maxHp), 4);
+        }
+        ctx.restore();
+      }
+
+      // Player Avatar
+      const pScreen = worldToScreen(arena.player.x, arena.player.y);
+      const pr = arena.player.radius * ppu;
+      ctx.save();
+      if (arena.player.invuln > 0 && Math.floor(arena.simTime * 20) % 2 === 0) {
+        ctx.globalAlpha = 0.45;
+      }
+
+      ctx.strokeStyle = dark ? 'rgba(56, 189, 248, 0.35)' : 'rgba(37, 99, 235, 0.25)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(pScreen.x, pScreen.y, pr + 7, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#2563eb';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(pScreen.x, pScreen.y, pr, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = dark ? '#93c5fd' : '#1e40af';
+      ctx.font = 'bold 10px "JetBrains Mono", monospace';
+      ctx.fillText('(0,0)', pScreen.x - 14, pScreen.y + pr + 13);
+      ctx.restore();
+
+      // Particles & Floating Numbers
+      for (const pt of arena.particles) {
+        const sp = worldToScreen(pt.x, pt.y);
+        ctx.fillStyle = pt.color;
+        ctx.globalAlpha = Math.max(0, pt.life * 2);
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.font = 'bold 12px "JetBrains Mono", monospace';
+      for (const ft of arena.floatingTexts) {
+        const sp = worldToScreen(ft.x, ft.y);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, sp.x - 10, sp.y);
+      }
+
+      // Mobile Virtual Touch Joystick
+      if (arena.joy.active) {
+        ctx.save();
+        ctx.strokeStyle = dark ? 'rgba(148, 163, 184, 0.45)' : 'rgba(30, 41, 59, 0.30)';
+        ctx.fillStyle = dark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(30, 41, 59, 0.08)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(arena.joy.originX, arena.joy.originY, 44, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = dark ? 'rgba(56, 189, 248, 0.7)' : 'rgba(37, 99, 235, 0.65)';
+        ctx.beginPath();
+        ctx.arc(arena.joy.curX, arena.joy.curY, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      if (arena.focusSlow) {
+        ctx.strokeStyle = 'rgba(79, 70, 229, 0.55)';
+        ctx.lineWidth = 8;
+        ctx.strokeRect(0, 0, w, h);
+      }
+    }
+
+    function gameLoop(now) {
+      if (!arena.active) return;
+      const rawDt = Math.min(0.05, (now - arena.lastTime) / 1000);
+      arena.lastTime = now;
+
+      updateSimulation(rawDt);
+      renderArena();
+      requestAnimationFrame(gameLoop);
+    }
+
+    // =========================================================================
+    // 11. DOM INITIALIZATION & EVENT WIRING
+    // =========================================================================
+    function initGameUI() {
+      document.getElementById('titleContinueBtn').onclick = () => showPage('summon');
+      document.getElementById('titleFreshStartBtn').onclick = resetToFreshStart;
+      document.getElementById('backToTitleBtn').onclick = () => showPage('title');
+
+      document.querySelectorAll('.nav-page-btn').forEach(btn => {
+        btn.onclick = () => showPage(btn.dataset.page);
+      });
+
+      document.getElementById('pull1Btn').onclick = () => performPull(1);
+      document.getElementById('pull10Btn').onclick = () => performPull(10);
+      document.getElementById('singleCardSlot').onclick = advanceRevealCard;
+      document.getElementById('skipToOverviewBtn').onclick = showOverviewStage;
+      document.getElementById('closePullModal').onclick = () => document.getElementById('pullModal').classList.add('hidden');
+      document.getElementById('donePullBtn').onclick = () => document.getElementById('pullModal').classList.add('hidden');
+
+      document.getElementById('openRatesBtn').onclick = () => document.getElementById('ratesModal').classList.remove('hidden');
+      document.getElementById('closeRatesBtn').onclick = () => document.getElementById('ratesModal').classList.add('hidden');
+      document.getElementById('sim1000Btn').onclick = () => {
+        const counts = [0, 0, 0, 0, 0];
+        for (let i = 0; i < 1000; i++) counts[rollStandardRarity()]++;
+        document.getElementById('simResultText').textContent =
+          `C:${(counts[0]/10).toFixed(1)}% U:${(counts[1]/10).toFixed(1)}% R:${(counts[2]/10).toFixed(1)}% E:${(counts[3]/10).toFixed(1)}% L:${(counts[4]/10).toFixed(1)}%`;
+      };
+
+      document.getElementById('enterArenaBtn').onclick = enterArena;
+      document.getElementById('retreatBtn').onclick = () => triggerGameOver(true);
+      document.getElementById('returnWorkshopBtn').onclick = returnToWorkshop;
+      document.getElementById('autoSuggestBtn').onclick = () => autoSuggestBlueprintsFromPool(false);
+
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.onclick = () => {
+          state.categoryFilter = btn.dataset.cat;
+          document.querySelectorAll('.cat-btn').forEach(b => {
+            b.className = b === btn
+              ? 'cat-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#1B2A4A] text-white cursor-pointer'
+              : 'cat-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 cursor-pointer';
+          });
+          renderInventoryGrid();
+        };
+      });
+
+      document.getElementById('toggleDrawerBtn').onclick = () => {
+        const panel = document.getElementById('desmosPanel');
+        const isHidden = panel.classList.contains('hidden');
+        panel.classList.toggle('hidden', !isHidden);
+        panel.classList.toggle('flex', isHidden);
+      };
+      document.getElementById('closeDrawerMobileBtn').onclick = () => {
+        const panel = document.getElementById('desmosPanel');
+        panel.classList.add('hidden');
+        panel.classList.remove('flex');
+      };
+      document.getElementById('mobileBuildToggleBtn').onclick = () => {
+        const panel = document.getElementById('desmosPanel');
+        const isHidden = panel.classList.contains('hidden');
+        panel.classList.toggle('hidden', !isHidden);
+        panel.classList.toggle('flex', isHidden);
+      };
+
+      document.getElementById('plotEquationBtn').onclick = plotBuilderEquation;
+      document.getElementById('backspaceTileBtn').onclick = () => {
+        arena.builderIds.pop();
+        refreshArenaUI();
+      };
+      document.getElementById('clearBuilderBtn').onclick = () => {
+        arena.builderIds = [];
+        refreshArenaUI();
+      };
+      document.getElementById('focusSlowBtn').onclick = () => {
+        if (arena.focusEnergy > 10) arena.focusSlow = !arena.focusSlow;
+      };
+      document.getElementById('toggleThemeBtn').onclick = () => {
+        arena.darkGrid = !arena.darkGrid;
+        document.body.classList.toggle('dark-theme', arena.darkGrid);
+      };
+
+      document.querySelectorAll('.quick-preset-btn').forEach(btn => {
+        btn.onclick = () => castPresetBlueprint(Number(btn.dataset.preset));
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (!arena.active) return;
+        arena.joy.active = true;
+        arena.joy.pointerId = e.pointerId;
+        arena.joy.originX = e.clientX;
+        arena.joy.originY = e.clientY;
+        arena.joy.curX = e.clientX;
+        arena.joy.curY = e.clientY;
+        arena.joy.dx = 0;
+        arena.joy.dy = 0;
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!arena.active || !arena.joy.active || e.pointerId !== arena.joy.pointerId) return;
+        const rawDx = e.clientX - arena.joy.originX;
+        const rawDy = e.clientY - arena.joy.originY;
+        const maxR = 44;
+        const dist = Math.hypot(rawDx, rawDy);
+        if (dist > 4) {
+          const clamped = Math.min(maxR, dist);
+          const angle = Math.atan2(rawDy, rawDx);
+          arena.joy.curX = arena.joy.originX + Math.cos(angle) * clamped;
+          arena.joy.curY = arena.joy.originY + Math.sin(angle) * clamped;
+          arena.joy.dx = Math.cos(angle) * (clamped / maxR);
+          arena.joy.dy = -Math.sin(angle) * (clamped / maxR);
+        } else {
+          arena.joy.curX = e.clientX;
+          arena.joy.curY = e.clientY;
+          arena.joy.dx = 0;
+          arena.joy.dy = 0;
+        }
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (e.pointerId === arena.joy.pointerId) {
+          arena.joy.active = false;
+          arena.joy.dx = 0;
+          arena.joy.dy = 0;
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (revealState.active) {
+          if (e.code === 'Space' || e.code === 'Enter') {
+            e.preventDefault();
+            advanceRevealCard();
+          }
+          return;
+        }
+
+        if (!arena.active) return;
+
+        if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+          arena.keys[e.code] = true;
+          return;
+        }
+
+        if (e.code === 'Tab') {
+          e.preventDefault();
+          if (arena.focusEnergy > 10) arena.focusSlow = !arena.focusSlow;
+          return;
+        }
+
+        if (e.code === 'Enter') {
+          e.preventDefault();
+          plotBuilderEquation();
+          return;
+        }
+
+        if (e.code === 'Backspace') {
+          e.preventDefault();
+          arena.builderIds.pop();
+          refreshArenaUI();
+          return;
+        }
+
+        if (arena.builderIds.length === 0 && ['Digit1', 'Digit2', 'Digit3'].includes(e.code)) {
+          const idx = Number(e.code.replace('Digit', '')) - 1;
+          castPresetBlueprint(idx);
+          return;
+        }
+
+        const keyChar = e.key;
+        if (TILE_MAP[keyChar]) {
+          addSymbolToBuilderByKeyboard(keyChar);
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        arena.keys[e.code] = false;
+      });
+
+      showPage('title');
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initGameUI);
+    } else {
+      initGameUI();
+    }
+  </script>
+</body>
+</html>
