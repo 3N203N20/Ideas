@@ -2,61 +2,77 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>GRAPHFIGHT – Plot to Survive</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;0,800;1,500&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
-    body {
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
       margin: 0;
       padding: 0;
+      width: 100vw;
+      height: 100dvh;
+      max-width: 100vw;
+      max-height: 100dvh;
       font-family: 'Inter', sans-serif;
       overflow: hidden;
       background-color: #f8fafc;
       color: #0f172a;
       overscroll-behavior: none;
     }
+
     .font-math { font-family: 'JetBrains Mono', monospace; }
+
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
 
     @keyframes cardFlipIn {
-      0% { transform: scale(0.62) rotateY(80deg); opacity: 0; }
+      0% { transform: scale(0.65) rotateY(75deg); opacity: 0; }
       65% { transform: scale(1.04) rotateY(-4deg); opacity: 1; }
       100% { transform: scale(1) rotateY(0deg); opacity: 1; }
     }
-    .single-card-reveal { animation: cardFlipIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .single-card-reveal { animation: cardFlipIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
     @keyframes pulseRing {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
-      50% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.42); }
+      50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
     }
     .pulse-cta { animation: pulseRing 2s infinite; }
 
+    /* Rarity Card & Tile Palette (0 = Common .. 4 = Legendary) */
     .rarity-0 { border-color: #94a3b8; background: linear-gradient(145deg, #ffffff, #f1f5f9); color: #334155; }
     .rarity-1 { border-color: #10b981; background: linear-gradient(145deg, #ecfdf5, #d1fae5); color: #065f46; }
     .rarity-2 { border-color: #3b82f6; background: linear-gradient(145deg, #eff6ff, #dbeafe); color: #1e40af; }
     .rarity-3 { border-color: #a855f7; background: linear-gradient(145deg, #faf5ff, #f3e8ff); color: #6b21a8; }
-    .rarity-4 { border-color: #f59e0b; background: linear-gradient(145deg, #fffbeb, #fef3c7); color: #92400e; box-shadow: 0 0 22px rgba(245, 158, 11, 0.35); }
+    .rarity-4 { border-color: #f59e0b; background: linear-gradient(145deg, #fffbeb, #fef3c7); color: #92400e; box-shadow: 0 0 18px rgba(245, 158, 11, 0.3); }
 
     .dark-theme .rarity-0 { border-color: #64748b; background: linear-gradient(145deg, #1e293b, #0f172a); color: #cbd5e1; }
     .dark-theme .rarity-1 { border-color: #10b981; background: linear-gradient(145deg, #064e3b, #022c22); color: #6ee7b7; }
     .dark-theme .rarity-2 { border-color: #3b82f6; background: linear-gradient(145deg, #1e3a8a, #172554); color: #93c5fd; }
     .dark-theme .rarity-3 { border-color: #a855f7; background: linear-gradient(145deg, #581c87, #3b0764); color: #d8b4fe; }
     .dark-theme .rarity-4 { border-color: #f59e0b; background: linear-gradient(145deg, #78350f, #451a03); color: #fcd34d; }
+
+    .safe-top { padding-top: max(0.5rem, env(safe-area-inset-top)); }
+    .safe-bottom { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
   </style>
 </head>
-<body class="w-screen h-screen overflow-hidden select-none">
+<body class="w-screen h-dvh overflow-hidden select-none">
 
-  <!-- Runtime Error Fallback Banner (Hidden unless an unexpected exception occurs) -->
-  <div id="fatalErrorBanner" class="hidden fixed top-0 left-0 right-0 bg-rose-600 text-white text-xs font-math p-2.5 z-[100] text-center shadow-lg"></div>
+  <!-- Runtime Error Fallback Banner -->
+  <div id="fatalErrorBanner" class="hidden fixed top-0 left-0 right-0 bg-rose-600 text-white text-xs font-math p-2 z-[100] text-center shadow-lg"></div>
 
   <!-- ===================================================================== -->
   <!-- PAGE 1: FULL-SCREEN TITLE SCREEN                                      -->
   <!-- ===================================================================== -->
-  <section id="pageTitle" class="w-full h-full flex flex-col items-center justify-center p-5 relative overflow-hidden bg-slate-50">
+  <section id="pageTitle" class="w-full h-full flex flex-col items-center justify-center p-4 sm:p-6 relative overflow-hidden bg-slate-50 safe-top safe-bottom">
     <div class="absolute inset-0 opacity-45 pointer-events-none"
       style="background-image: linear-gradient(to right, #cbd5e1 1px, transparent 1px), linear-gradient(to bottom, #cbd5e1 1px, transparent 1px); background-size: 36px 36px;">
     </div>
@@ -65,25 +81,25 @@
       <circle cx="400" cy="300" r="140" fill="none" stroke="#0d9488" stroke-width="3" stroke-dasharray="10 8" />
     </svg>
 
-    <div class="relative z-10 max-w-md w-full bg-white/95 backdrop-blur-md border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-2xl text-center">
-      <div class="w-16 h-16 rounded-2xl bg-[#1B2A4A] text-white font-math font-extrabold text-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+    <div class="relative z-10 w-full max-w-md bg-white/95 backdrop-blur-md border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-2xl text-center">
+      <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#1B2A4A] text-white font-math font-extrabold text-xl sm:text-2xl flex items-center justify-center mx-auto mb-3 shadow-lg">
         ƒ(x)
       </div>
-      <div class="inline-block px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-[#1E6B7B] font-bold text-[11px] uppercase tracking-widest mb-2">
+      <div class="inline-block px-3 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-[#1E6B7B] font-bold text-[10px] sm:text-[11px] uppercase tracking-widest mb-1.5">
         Coordinate Survival
       </div>
-      <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-[#1B2A4A]">GRAPHFIGHT</h1>
-      <p class="text-sm sm:text-base font-bold text-[#1E6B7B] tracking-wide mt-0.5">Plot to Survive</p>
+      <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-[#1B2A4A]">GRAPHFIGHT</h1>
+      <p class="text-xs sm:text-base font-bold text-[#1E6B7B] tracking-wide mt-0.5">Plot to Survive</p>
 
-      <p class="text-xs sm:text-sm text-slate-500 mt-4 leading-relaxed">
-        Draft mathematical tiles in the Workshop, forge <span class="font-semibold text-blue-700">Static Defense</span> walls and <span class="font-semibold text-rose-600">Dynamic Attack</span> curves around <span class="font-math font-semibold">(0,0)</span>, and survive endless geometric waves.
+      <p class="text-xs sm:text-sm text-slate-500 mt-3 leading-relaxed">
+        Draft mathematical tiles in the Workshop, forge <span class="font-semibold text-blue-700">Static Defense</span> walls and <span class="font-semibold text-rose-600">Dynamic Attack</span> curves around <span class="font-math font-semibold">(0,0)</span>, and survive endless waves.
       </p>
 
-      <div class="mt-6 flex flex-col gap-2.5">
-        <button id="titleContinueBtn" type="button" class="w-full py-3.5 px-5 rounded-2xl bg-[#1B2A4A] hover:bg-slate-800 active:scale-95 text-white font-extrabold text-sm shadow-lg transition cursor-pointer">
+      <div class="mt-5 flex flex-col gap-2">
+        <button id="titleContinueBtn" type="button" class="w-full py-3 px-5 rounded-2xl bg-[#1B2A4A] hover:bg-slate-800 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-lg transition cursor-pointer">
           ENTER WORKSHOP
         </button>
-        <button id="titleFreshStartBtn" type="button" class="w-full py-3 px-5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold text-xs transition cursor-pointer">
+        <button id="titleFreshStartBtn" type="button" class="w-full py-2.5 px-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold text-xs transition cursor-pointer">
           RESET FRESH SAVE (0 Tiles + 2 Free 10-Pulls)
         </button>
       </div>
@@ -93,27 +109,27 @@
   <!-- ===================================================================== -->
   <!-- WORKSHOP SHELL (PAGES 2, 3, 4: DEDICATED FULL-SCREEN VIEWS)           -->
   <!-- ===================================================================== -->
-  <div id="workshopShell" class="hidden w-full h-full flex flex-col bg-slate-50 text-slate-900">
-    <header class="bg-white border-b border-slate-200 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 shrink-0 z-20">
+  <div id="workshopShell" class="hidden w-full h-full flex flex-col bg-slate-50 text-slate-900 overflow-hidden">
+    <header class="bg-white border-b border-slate-200 px-3 sm:px-5 py-2 safe-top flex items-center justify-between gap-2 shrink-0 z-20">
       <div class="flex items-center gap-2 min-w-0">
-        <button id="backToTitleBtn" type="button" title="Title Screen" class="w-9 h-9 rounded-xl bg-[#1B2A4A] text-white font-math font-bold text-sm flex items-center justify-center shrink-0 cursor-pointer">
+        <button id="backToTitleBtn" type="button" title="Title Screen" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#1B2A4A] text-white font-math font-bold text-xs sm:text-sm flex items-center justify-center shrink-0 cursor-pointer">
           ƒ(x)
         </button>
         <div class="min-w-0">
-          <div class="font-extrabold text-sm sm:text-base text-[#1B2A4A] leading-tight truncate">GRAPHFIGHT</div>
+          <div class="font-extrabold text-xs sm:text-base text-[#1B2A4A] leading-tight truncate">GRAPHFIGHT</div>
           <div class="text-[10px] font-semibold text-slate-400 truncate">Pre-Arena Workshop</div>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <div class="px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 flex items-center gap-1.5">
+        <div class="px-2 sm:px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 flex items-center gap-1">
           <span class="text-amber-600 font-bold text-xs">◆</span>
           <div>
             <div class="text-[8px] font-extrabold uppercase text-amber-700 leading-none">Shards</div>
             <div id="wsShards" class="font-math font-extrabold text-xs text-amber-900">0</div>
           </div>
         </div>
-        <div class="px-2.5 py-1 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center gap-1.5">
+        <div class="px-2 sm:px-2.5 py-1 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center gap-1">
           <span class="text-indigo-600 font-bold text-xs">✦</span>
           <div>
             <div class="text-[8px] font-extrabold uppercase text-indigo-700 leading-none">Tile XP</div>
@@ -123,7 +139,7 @@
       </div>
     </header>
 
-    <nav class="bg-white border-b border-slate-200 px-3 sm:px-5 py-2 flex items-center gap-1.5 sm:gap-2 shrink-0">
+    <nav class="bg-white border-b border-slate-200 px-3 sm:px-5 py-1.5 flex items-center gap-1.5 sm:gap-2 shrink-0">
       <button type="button" data-page="summon" class="nav-page-btn flex-1 py-2 px-2 rounded-xl text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5">
         <span>Summon</span>
         <span id="navFreeBadge" class="px-1.5 py-0.5 rounded-full bg-emerald-500 text-white text-[10px]">2 FREE</span>
@@ -138,95 +154,95 @@
     </nav>
 
     <!-- PAGE 2: SUMMON ALTAR PAGE -->
-    <main id="pageSummon" class="flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col items-center justify-center">
-      <div class="max-w-lg w-full bg-white rounded-3xl border border-slate-200 p-5 sm:p-7 shadow-lg">
-        <div class="flex items-center justify-between gap-2 mb-2">
-          <span class="text-xs font-extrabold uppercase tracking-wider text-[#1E6B7B]">Symbol Synthesis Altar</span>
+    <main id="pageSummon" class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5 flex flex-col items-center justify-center">
+      <div class="w-full max-w-lg bg-white rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-lg">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#1E6B7B]">Symbol Synthesis Altar</span>
           <button id="openRatesBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] cursor-pointer">
             ⚖ Fair RNG &amp; Rates
           </button>
         </div>
 
-        <h2 class="text-xl sm:text-2xl font-black text-[#1B2A4A]">Draft Your Equation Tiles</h2>
+        <h2 class="text-lg sm:text-2xl font-black text-[#1B2A4A]">Draft Your Equation Tiles</h2>
         <p class="text-xs sm:text-sm text-slate-500 mt-1">
-          Start with <strong class="text-slate-800">2 Free 10-Pulls</strong> (20 tiles total). Every 10-Pull uses a progressive <span class="font-math font-semibold text-emerald-700">1/10 → 10/10</span> Rare+ trigger while leaving all other cards on exact standard odds.
+          Start with <strong class="text-slate-800">2 Free 10-Pulls</strong> (20 tiles). Every 10-Pull uses a progressive <span class="font-math font-semibold text-emerald-700">1/10 → 10/10</span> Rare+ trigger while all other cards roll exact standard odds.
         </p>
 
-        <div class="grid grid-cols-5 gap-1.5 my-4 text-center">
-          <div class="p-2 rounded-xl border border-slate-200 bg-slate-50">
+        <div class="grid grid-cols-5 gap-1.5 my-3.5 text-center">
+          <div class="p-1.5 sm:p-2 rounded-xl border border-slate-200 bg-slate-50">
             <div class="text-[10px] font-bold text-slate-500">Common</div>
             <div class="font-math font-extrabold text-xs text-slate-800">42%</div>
           </div>
-          <div class="p-2 rounded-xl border border-emerald-200 bg-emerald-50/70">
+          <div class="p-1.5 sm:p-2 rounded-xl border border-emerald-200 bg-emerald-50/70">
             <div class="text-[10px] font-bold text-emerald-700">Uncom</div>
             <div class="font-math font-extrabold text-xs text-emerald-900">26%</div>
           </div>
-          <div class="p-2 rounded-xl border border-blue-200 bg-blue-50/70">
+          <div class="p-1.5 sm:p-2 rounded-xl border border-blue-200 bg-blue-50/70">
             <div class="text-[10px] font-bold text-blue-700">Rare</div>
             <div class="font-math font-extrabold text-xs text-blue-900">17%</div>
           </div>
-          <div class="p-2 rounded-xl border border-purple-200 bg-purple-50/70">
+          <div class="p-1.5 sm:p-2 rounded-xl border border-purple-200 bg-purple-50/70">
             <div class="text-[10px] font-bold text-purple-700">Epic</div>
             <div class="font-math font-extrabold text-xs text-purple-900">10%</div>
           </div>
-          <div class="p-2 rounded-xl border border-amber-200 bg-amber-50/70">
+          <div class="p-1.5 sm:p-2 rounded-xl border border-amber-200 bg-amber-50/70">
             <div class="text-[10px] font-bold text-amber-700">Legend</div>
             <div class="font-math font-extrabold text-xs text-amber-900">5%</div>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
-          <button id="pull1Btn" type="button" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-blue-400 bg-slate-50 hover:bg-blue-50/40 transition text-left cursor-pointer active:scale-95">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+          <button id="pull1Btn" type="button" class="p-3.5 sm:p-4 rounded-2xl border-2 border-slate-200 hover:border-blue-400 bg-slate-50 hover:bg-blue-50/40 transition text-left cursor-pointer active:scale-[0.99]">
             <div class="flex items-center justify-between">
-              <span class="font-extrabold text-base text-slate-900">1-Pull</span>
+              <span class="font-extrabold text-sm sm:text-base text-slate-900">1-Pull</span>
               <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">Single</span>
             </div>
-            <div class="font-math font-bold text-sm text-amber-600 mt-1">10 Shards ◆</div>
-            <div class="text-[11px] text-slate-400 mt-1">Pure unadjusted 59-tile &amp; 5-rarity roll</div>
+            <div class="font-math font-bold text-xs sm:text-sm text-amber-600 mt-1">10 Shards ◆</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Pure unadjusted 59-tile &amp; 5-rarity roll</div>
           </button>
 
-          <button id="pull10Btn" type="button" class="p-4 rounded-2xl border-2 border-emerald-500 bg-gradient-to-br from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white shadow-lg transition text-left cursor-pointer active:scale-95 pulse-cta">
+          <button id="pull10Btn" type="button" class="p-3.5 sm:p-4 rounded-2xl border-2 border-emerald-500 bg-gradient-to-br from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white shadow-lg transition text-left cursor-pointer active:scale-[0.99] pulse-cta">
             <div class="flex items-center justify-between">
-              <span class="font-extrabold text-base">10-Pull</span>
+              <span class="font-extrabold text-sm sm:text-base">10-Pull</span>
               <span id="pull10Badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-white/25">FREE (2)</span>
             </div>
-            <div id="pull10CostText" class="font-math font-bold text-sm text-emerald-100 mt-1">0 Shards (Starter)</div>
-            <div class="text-[11px] text-emerald-50 mt-1">Progressive 1/10→10/10 Rare+ Guarantee</div>
+            <div id="pull10CostText" class="font-math font-bold text-xs sm:text-sm text-emerald-100 mt-1">0 Shards (Starter)</div>
+            <div class="text-[11px] text-emerald-50 mt-0.5">Progressive 1/10→10/10 Rare+ Guarantee</div>
           </button>
         </div>
 
-        <div id="summonNextHint" class="mt-5 p-3 rounded-2xl bg-slate-100 text-center text-xs text-slate-600">
+        <div id="summonNextHint" class="mt-4 p-2.5 rounded-2xl bg-slate-100 text-center text-xs text-slate-600">
           Tap <strong>10-Pull</strong> above to reveal your starter tiles one by one!
         </div>
       </div>
     </main>
 
     <!-- PAGE 3: TILE VAULT & EXPONENTIAL UPGRADE PAGE -->
-    <main id="pageVault" class="hidden flex-1 overflow-hidden flex flex-col p-3 sm:p-5 max-w-5xl w-full mx-auto">
-      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 shrink-0">
+    <main id="pageVault" class="hidden flex-1 min-h-0 overflow-hidden flex flex-col p-3 sm:p-5 w-full max-w-5xl mx-auto">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 shrink-0">
         <div>
           <h2 class="font-extrabold text-base sm:text-lg text-[#1B2A4A]">Tile Vault &amp; Upgrades</h2>
-          <p class="text-xs text-slate-500">Tap a tile stack to fuse duplicates (2:1 lower-rarity fodder) + exponential XP. Slotted preset tiles are protected.</p>
+          <p class="text-[11px] sm:text-xs text-slate-500">Tap a tile stack to fuse duplicates (2:1 lower-rarity fodder) + exponential XP. Preset tiles are protected.</p>
         </div>
         <div id="categoryFilters" class="flex flex-wrap gap-1">
-          <button type="button" data-cat="all" class="cat-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#1B2A4A] text-white cursor-pointer">All</button>
-          <button type="button" data-cat="coord" class="cat-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 cursor-pointer">Coords &amp; =</button>
-          <button type="button" data-cat="digit" class="cat-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 cursor-pointer">Digits</button>
-          <button type="button" data-cat="op" class="cat-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 cursor-pointer">Ops &amp; Roots</button>
-          <button type="button" data-cat="func" class="cat-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 cursor-pointer">t, Trig &amp; Func</button>
+          <button type="button" data-cat="all" class="cat-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-[#1B2A4A] text-white cursor-pointer">All</button>
+          <button type="button" data-cat="coord" class="cat-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 cursor-pointer">Coords &amp; =</button>
+          <button type="button" data-cat="digit" class="cat-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 cursor-pointer">Digits</button>
+          <button type="button" data-cat="op" class="cat-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 cursor-pointer">Ops &amp; Roots</button>
+          <button type="button" data-cat="func" class="cat-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 cursor-pointer">t, Trig &amp; Func</button>
         </div>
       </div>
 
-      <div id="tileInspector" class="mb-3 p-3.5 rounded-2xl bg-white border border-slate-200 shrink-0">
+      <div id="tileInspector" class="mb-2.5 p-3 rounded-2xl bg-white border border-slate-200 shrink-0">
         <div class="text-xs text-slate-500">No tiles in vault yet. Visit the <strong>Summon</strong> page to pull your starter tiles!</div>
       </div>
 
-      <div id="inventoryGrid" class="flex-1 overflow-y-auto grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2 content-start pr-1"></div>
+      <div id="inventoryGrid" class="flex-1 min-h-0 overflow-y-auto grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2 content-start pr-1"></div>
     </main>
 
     <!-- PAGE 4: BLUEPRINTS / LOADOUT PAGE -->
-    <main id="pageBlueprints" class="hidden flex-1 overflow-y-auto p-3 sm:p-6 max-w-3xl w-full mx-auto flex flex-col gap-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
+    <main id="pageBlueprints" class="hidden flex-1 min-h-0 overflow-y-auto p-3 sm:p-5 w-full max-w-3xl mx-auto flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div>
           <h2 class="font-extrabold text-base sm:text-lg text-[#1B2A4A]">Quick-Cast Equation Blueprints</h2>
           <p class="text-xs text-slate-500">Configure up to 3 equations from your owned tiles for 1-tap casting at <span class="font-math">(0,0)</span>.</p>
@@ -236,16 +252,16 @@
         </button>
       </div>
 
-      <div id="presetList" class="space-y-3"></div>
+      <div id="presetList" class="space-y-2.5 pb-2"></div>
     </main>
 
     <!-- Bottom Workshop Bar -->
-    <footer class="bg-white border-t border-slate-200 px-4 py-3 flex items-center justify-between gap-3 shrink-0 z-20">
-      <div class="text-xs text-slate-600">
+    <footer class="bg-white border-t border-slate-200 px-3 sm:px-5 py-2.5 safe-bottom flex items-center justify-between gap-3 shrink-0 z-20">
+      <div class="text-xs text-slate-600 truncate">
         <span class="font-bold text-slate-900">Owned Pool:</span> <span id="footerTileTotal" class="font-math font-extrabold text-[#1E6B7B]">0</span> tiles
         <span id="footerStatusText" class="hidden sm:inline text-slate-400 ml-2">• Draft starter tiles on Summon page first</span>
       </div>
-      <button id="enterArenaBtn" type="button" disabled class="px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-slate-300 text-slate-500 font-extrabold text-sm transition flex items-center gap-2 cursor-not-allowed">
+      <button id="enterArenaBtn" type="button" disabled class="px-4 sm:px-6 py-2.5 rounded-xl bg-slate-300 text-slate-500 font-extrabold text-xs sm:text-sm transition flex items-center gap-1.5 shrink-0 cursor-not-allowed">
         <span id="enterArenaLabel">DRAFT TILES TO ENTER</span>
         <span>→</span>
       </button>
@@ -255,9 +271,9 @@
   <!-- ===================================================================== -->
   <!-- FULL-SCREEN ONE-BY-ONE CARD REVEAL -> 10-CARD OVERVIEW OVERLAY        -->
   <!-- ===================================================================== -->
-  <div id="pullModal" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex flex-col items-center justify-center p-4">
+  <div id="pullModal" class="hidden fixed inset-0 w-screen h-dvh bg-slate-950/90 backdrop-blur-md z-50 flex flex-col items-center justify-center p-4 safe-top safe-bottom">
     <div id="singleRevealStage" class="w-full max-w-sm flex flex-col items-center text-center">
-      <div class="w-full flex items-center justify-between text-white/85 text-xs font-bold mb-4 px-1">
+      <div class="w-full flex items-center justify-between text-white/85 text-xs font-bold mb-3 px-1">
         <span id="revealProgressText" class="font-math tracking-wider uppercase">Card 1 / 10</span>
         <span id="revealBonusTag" class="hidden px-2 py-0.5 rounded-full bg-amber-500/25 border border-amber-400 text-amber-300 text-[10px] font-extrabold">
           ★ 10-PULL RARE+ TRIGGER
@@ -267,27 +283,27 @@
         </button>
       </div>
 
-      <div id="singleCardSlot" class="w-64 h-80 sm:w-72 sm:h-88 cursor-pointer active:scale-95 transition-transform"></div>
+      <div id="singleCardSlot" class="w-60 h-72 sm:w-72 sm:h-84 cursor-pointer active:scale-95 transition-transform"></div>
 
-      <p class="text-white/70 text-xs font-semibold mt-5 animate-pulse">
+      <p class="text-white/70 text-xs font-semibold mt-4 animate-pulse">
         Tap card or press Space / Enter for next
       </p>
     </div>
 
-    <div id="overviewRevealStage" class="hidden bg-white rounded-3xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl border border-slate-200 max-h-[90vh] flex flex-col">
-      <div class="flex items-center justify-between mb-3 shrink-0">
+    <div id="overviewRevealStage" class="hidden bg-white rounded-3xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl border border-slate-200 max-h-[88dvh] flex flex-col">
+      <div class="flex items-center justify-between mb-2 shrink-0">
         <div>
-          <h3 id="pullModalTitle" class="font-extrabold text-lg text-[#1B2A4A]">Synthesis Overview</h3>
+          <h3 id="pullModalTitle" class="font-extrabold text-base sm:text-lg text-[#1B2A4A]">Synthesis Overview</h3>
           <p class="text-xs text-slate-500">All pulled tiles added to your Tile Vault.</p>
         </div>
         <button id="closePullModal" type="button" class="w-9 h-9 rounded-xl hover:bg-slate-100 text-slate-500 font-bold text-xl cursor-pointer">×</button>
       </div>
-      <div id="pullResultsGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 my-2 overflow-y-auto p-1"></div>
-      <div class="flex justify-end gap-2 mt-3 pt-3 border-t border-slate-100 shrink-0">
-        <button id="pullAgainBtn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-300 disabled:text-slate-500 text-white font-bold text-xs cursor-pointer">
+      <div id="pullResultsGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2 my-2 overflow-y-auto p-1"></div>
+      <div class="flex justify-end gap-2 mt-2 pt-2.5 border-t border-slate-100 shrink-0">
+        <button id="pullAgainBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-300 disabled:text-slate-500 text-white font-bold text-xs cursor-pointer">
           Pull Again
         </button>
-        <button id="donePullBtn" type="button" class="px-5 py-2.5 rounded-xl bg-[#1B2A4A] hover:bg-slate-800 text-white font-bold text-xs cursor-pointer">
+        <button id="donePullBtn" type="button" class="px-5 py-2 rounded-xl bg-[#1B2A4A] hover:bg-slate-800 text-white font-bold text-xs cursor-pointer">
           Done
         </button>
       </div>
@@ -297,8 +313,8 @@
   <!-- ===================================================================== -->
   <!-- FAIR RNG & RATES AUDIT MODAL                                          -->
   <!-- ===================================================================== -->
-  <div id="ratesModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200">
+  <div id="ratesModal" class="hidden fixed inset-0 w-screen h-dvh bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 max-h-[90dvh] overflow-y-auto">
       <div class="flex items-center justify-between mb-2">
         <h3 class="font-extrabold text-base text-[#1B2A4A]">Fair &amp; Square RNG Specification</h3>
         <button id="closeRatesBtn" type="button" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 font-bold text-lg cursor-pointer">×</button>
@@ -332,27 +348,27 @@
     <canvas id="arenaCanvas" class="block w-full h-full touch-none"></canvas>
 
     <!-- TOP HUD -->
-    <div class="absolute top-2.5 left-2.5 right-2.5 flex items-start justify-between gap-2 pointer-events-none z-20">
-      <div class="pointer-events-auto flex items-center gap-1.5">
-        <button id="toggleDrawerBtn" type="button" class="md:hidden px-3 py-2 rounded-xl bg-white/95 border border-slate-200 shadow-md font-math font-bold text-xs text-[#1B2A4A] flex items-center gap-1.5 cursor-pointer">
+    <div class="absolute top-2 left-2 right-2 safe-top flex items-start justify-between gap-1.5 pointer-events-none z-20">
+      <div class="pointer-events-auto flex items-center gap-1.5 shrink-0">
+        <button id="toggleDrawerBtn" type="button" class="md:hidden px-2.5 py-2 rounded-xl bg-white/95 border border-slate-200 shadow-md font-math font-bold text-xs text-[#1B2A4A] flex items-center gap-1 cursor-pointer">
           <span>ƒ(x)</span>
           <span id="mobileCurveBadge" class="px-1.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px]">0</span>
         </button>
       </div>
 
       <!-- Wave, HP, DEF & Focus Pill -->
-      <div class="pointer-events-auto flex items-center gap-2 sm:gap-3 bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-lg rounded-2xl px-3 py-1.5">
-        <div class="pr-2 border-r border-slate-200">
+      <div class="pointer-events-auto flex items-center gap-2 sm:gap-3 bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-lg rounded-2xl px-2.5 sm:px-3 py-1.5 min-w-0">
+        <div class="pr-1.5 sm:pr-2 border-r border-slate-200 shrink-0">
           <div class="flex items-center gap-1">
             <span class="text-[9px] font-extrabold uppercase text-slate-400">W</span>
-            <span id="hudWave" class="font-math font-extrabold text-sm sm:text-base text-slate-900">1</span>
+            <span id="hudWave" class="font-math font-extrabold text-xs sm:text-base text-slate-900">1</span>
           </div>
           <div id="hudPhaseTag" class="text-[9px] font-bold text-rose-600">SWARM</div>
         </div>
 
-        <div class="w-24 sm:w-36">
-          <div class="flex justify-between text-[10px] font-bold mb-0.5">
-            <span class="text-slate-700">HP <span id="hudPlayerDef" class="font-math text-[9px] text-blue-600">(10% DEF)</span></span>
+        <div class="w-20 sm:w-36">
+          <div class="flex justify-between text-[9px] sm:text-[10px] font-bold mb-0.5">
+            <span class="text-slate-700 truncate">HP <span id="hudPlayerDef" class="font-math text-[9px] text-blue-600">(10%)</span></span>
             <span id="hudHpText" class="font-math text-slate-900">100/100</span>
           </div>
           <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
@@ -360,7 +376,7 @@
           </div>
         </div>
 
-        <div class="w-16 sm:w-24">
+        <div class="w-14 sm:w-24">
           <div class="flex justify-between text-[9px] font-bold mb-0.5">
             <span class="text-indigo-600">FOCUS</span>
             <span id="hudFocusPct" class="font-math text-indigo-700">100%</span>
@@ -372,33 +388,33 @@
       </div>
 
       <!-- Loot + Grid Theme + End Run -->
-      <div class="pointer-events-auto flex items-center gap-1.5 bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-lg rounded-2xl px-2.5 py-1.5">
-        <div class="text-right pr-1.5 border-r border-slate-200 leading-tight">
+      <div class="pointer-events-auto flex items-center gap-1 sm:gap-1.5 bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-lg rounded-2xl px-2 py-1.5 shrink-0">
+        <div class="text-right pr-1.5 border-r border-slate-200 leading-tight hidden xs:block sm:block">
           <div class="text-[10px] font-math font-bold text-amber-600">+<span id="runShards">0</span>◆</div>
           <div class="text-[10px] font-math font-bold text-indigo-600">+<span id="runXP">0</span>✦</div>
         </div>
         <button id="toggleThemeBtn" type="button" title="Toggle Grid Theme" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">
           ◐
         </button>
-        <button id="retreatBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-[#1B2A4A] hover:bg-slate-800 text-white font-bold text-[11px] cursor-pointer">
+        <button id="retreatBtn" type="button" class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-[#1B2A4A] hover:bg-slate-800 text-white font-bold text-[11px] cursor-pointer">
           End Run
         </button>
       </div>
     </div>
 
     <!-- LEFT DESMOS-STYLE EXPRESSION PANEL (Top-Right '×' Close on Every Row) -->
-    <aside id="desmosPanel" class="hidden md:flex absolute top-14 md:top-3 left-2.5 w-72 sm:w-80 max-h-[56vh] flex-col bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl shadow-xl z-20 overflow-hidden">
-      <div class="flex items-center justify-between px-3 py-2 bg-slate-100/90 border-b border-slate-200">
+    <aside id="desmosPanel" class="hidden md:flex absolute top-14 md:top-16 left-2 w-[min(20rem,calc(100vw-1rem))] max-h-[48dvh] md:max-h-[56dvh] flex-col bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl shadow-xl z-20 overflow-hidden">
+      <div class="flex items-center justify-between px-3 py-2 bg-slate-100/90 border-b border-slate-200 shrink-0">
         <div class="flex items-center gap-2">
           <span class="font-math font-bold text-xs text-slate-700">EXPRESSIONS</span>
           <span id="activeCurveCount" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">0</span>
         </div>
-        <button id="closeDrawerMobileBtn" type="button" class="md:hidden px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-bold text-xs">Hide</button>
+        <button id="closeDrawerMobileBtn" type="button" class="md:hidden px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">Hide</button>
       </div>
 
-      <div id="activeExpressionList" class="overflow-y-auto divide-y divide-slate-200/80 max-h-48"></div>
+      <div id="activeExpressionList" class="overflow-y-auto divide-y divide-slate-200/80 max-h-40 sm:max-h-48"></div>
 
-      <div id="composerBox" class="p-2.5 bg-slate-50 border-t border-slate-200">
+      <div id="composerBox" class="p-2.5 bg-slate-50 border-t border-slate-200 shrink-0">
         <div class="flex items-center justify-between mb-1">
           <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">+ Add Expression at (0,0)</span>
           <button id="focusSlowBtn" type="button" class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-700 hover:bg-indigo-200 cursor-pointer">
@@ -406,22 +422,22 @@
           </button>
         </div>
 
-        <div id="builderDisplay" class="min-h-[34px] px-2 py-1 rounded-xl bg-white border-2 border-blue-400 font-math text-xs font-semibold text-slate-900 flex flex-wrap items-center gap-0.5 shadow-inner">
+        <div id="builderDisplay" class="min-h-[32px] px-2 py-1 rounded-xl bg-white border-2 border-blue-400 font-math text-xs font-semibold text-slate-900 flex flex-wrap items-center gap-0.5 shadow-inner">
           <span class="text-slate-400 text-[11px] italic">Tap tiles below to build...</span>
         </div>
 
-        <div id="previewStatsBox" class="mt-1 text-[10px] font-math text-slate-600 min-h-[24px] flex flex-wrap items-center justify-between gap-1">
+        <div id="previewStatsBox" class="mt-1 text-[10px] font-math text-slate-600 min-h-[20px] flex flex-wrap items-center justify-between gap-1">
           <span class="text-slate-400">Preview plots around you live</span>
         </div>
 
         <div class="flex items-center gap-1.5 mt-1.5">
-          <button id="plotEquationBtn" type="button" disabled class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-300 disabled:text-slate-500 text-white font-extrabold text-xs shadow-sm transition cursor-pointer">
+          <button id="plotEquationBtn" type="button" disabled class="flex-1 py-1.5 sm:py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-300 disabled:text-slate-500 text-white font-extrabold text-xs shadow-sm transition cursor-pointer">
             Plot [Enter]
           </button>
-          <button id="backspaceTileBtn" type="button" class="py-2 px-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs cursor-pointer">
+          <button id="backspaceTileBtn" type="button" class="py-1.5 sm:py-2 px-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs cursor-pointer">
             ⌫
           </button>
-          <button id="clearBuilderBtn" type="button" class="py-2 px-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs cursor-pointer">
+          <button id="clearBuilderBtn" type="button" class="py-1.5 sm:py-2 px-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs cursor-pointer">
             Clear
           </button>
         </div>
@@ -429,30 +445,30 @@
     </aside>
 
     <!-- BOTTOM QUICK-CAST & OWNED TILE TRAY -->
-    <div class="absolute bottom-2.5 left-2.5 right-2.5 flex flex-col items-center gap-1.5 pointer-events-none z-20">
+    <div class="absolute bottom-2 left-2 right-2 safe-bottom flex flex-col items-center gap-1.5 pointer-events-none z-20">
       <div class="pointer-events-auto flex items-center justify-center gap-1.5 flex-wrap">
-        <button type="button" data-preset="0" class="quick-preset-btn px-3 py-2 rounded-xl bg-[#1B2A4A] hover:bg-slate-800 active:scale-95 text-white font-math font-bold text-xs shadow-md cursor-pointer">
+        <button type="button" data-preset="0" class="quick-preset-btn px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-[#1B2A4A] hover:bg-slate-800 active:scale-95 text-white font-math font-bold text-[11px] sm:text-xs shadow-md cursor-pointer">
           [1] <span id="qpLabel0" class="opacity-85">Empty</span>
         </button>
-        <button type="button" data-preset="1" class="quick-preset-btn px-3 py-2 rounded-xl bg-[#1B2A4A] hover:bg-slate-800 active:scale-95 text-white font-math font-bold text-xs shadow-md cursor-pointer">
+        <button type="button" data-preset="1" class="quick-preset-btn px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-[#1B2A4A] hover:bg-slate-800 active:scale-95 text-white font-math font-bold text-[11px] sm:text-xs shadow-md cursor-pointer">
           [2] <span id="qpLabel1" class="opacity-85">Empty</span>
         </button>
-        <button type="button" data-preset="2" class="quick-preset-btn px-3 py-2 rounded-xl bg-[#1B2A4A] hover:bg-slate-800 active:scale-95 text-white font-math font-bold text-xs shadow-md cursor-pointer">
+        <button type="button" data-preset="2" class="quick-preset-btn px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-[#1B2A4A] hover:bg-slate-800 active:scale-95 text-white font-math font-bold text-[11px] sm:text-xs shadow-md cursor-pointer">
           [3] <span id="qpLabel2" class="opacity-85">Empty</span>
         </button>
-        <button id="mobileBuildToggleBtn" type="button" class="md:hidden px-3 py-2 rounded-xl bg-blue-600 text-white font-extrabold text-xs shadow-md cursor-pointer">
-          + Add Expression
+        <button id="mobileBuildToggleBtn" type="button" class="md:hidden px-2.5 py-1.5 rounded-xl bg-blue-600 text-white font-extrabold text-[11px] shadow-md cursor-pointer">
+          + Builder
         </button>
       </div>
 
-      <div id="trayWrapper" class="pointer-events-auto max-w-4xl w-full bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl shadow-xl p-2">
+      <div id="trayWrapper" class="pointer-events-auto w-full max-w-4xl bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl shadow-xl p-1.5 sm:p-2">
         <div class="flex items-center justify-between px-1 mb-1">
-          <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+          <span class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-slate-500 truncate">
             Owned Tiles (Tap to insert • Drag grid or WASD to move)
           </span>
-          <span id="traySummary" class="text-[10px] font-math text-slate-600">Ready: 0</span>
+          <span id="traySummary" class="text-[9px] sm:text-[10px] font-math text-slate-600 shrink-0 ml-2">Ready: 0</span>
         </div>
-        <div id="arenaTileTray" class="flex flex-wrap gap-1.5 max-h-20 sm:max-h-24 overflow-y-auto p-0.5"></div>
+        <div id="arenaTileTray" class="flex flex-wrap gap-1 sm:gap-1.5 max-h-16 sm:max-h-24 overflow-y-auto p-0.5"></div>
       </div>
     </div>
 
@@ -460,26 +476,26 @@
     <div id="arenaToast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-slate-900/90 text-white font-semibold text-xs shadow-lg z-40 pointer-events-none text-center max-w-[90vw]"></div>
 
     <!-- GAME OVER / RUN SUMMARY MODAL -->
-    <div id="gameOverModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-      <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 text-center">
+    <div id="gameOverModal" class="hidden fixed inset-0 w-screen h-dvh bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 text-center">
         <div id="goBadge" class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 font-math font-extrabold text-xl flex items-center justify-center mx-auto mb-3">
           HP=0
         </div>
-        <h2 id="goTitle" class="text-2xl font-extrabold text-[#1B2A4A]">Run Complete</h2>
-        <p id="goSummaryText" class="text-sm text-slate-500 mt-1">You survived to Wave 1.</p>
+        <h2 id="goTitle" class="text-xl sm:text-2xl font-extrabold text-[#1B2A4A]">Run Complete</h2>
+        <p id="goSummaryText" class="text-xs sm:text-sm text-slate-500 mt-1">You survived to Wave 1.</p>
 
-        <div class="grid grid-cols-2 gap-3 my-5">
+        <div class="grid grid-cols-2 gap-3 my-4">
           <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
             <div class="text-[10px] font-bold uppercase text-amber-700">Shards Earned</div>
-            <div id="goShards" class="font-math font-extrabold text-xl text-amber-900">+0 ◆</div>
+            <div id="goShards" class="font-math font-extrabold text-lg sm:text-xl text-amber-900">+0 ◆</div>
           </div>
           <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200">
             <div class="text-[10px] font-bold uppercase text-indigo-700">Tile XP Earned</div>
-            <div id="goXP" class="font-math font-extrabold text-xl text-indigo-900">+0 ✦</div>
+            <div id="goXP" class="font-math font-extrabold text-lg sm:text-xl text-indigo-900">+0 ✦</div>
           </div>
         </div>
 
-        <button id="returnWorkshopBtn" type="button" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm shadow-md cursor-pointer">
+        <button id="returnWorkshopBtn" type="button" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs sm:text-sm shadow-md cursor-pointer">
           Bank Rewards &amp; Return to Workshop
         </button>
       </div>
@@ -510,7 +526,6 @@
 
     // 59 Tiles (comma ',' excluded). Identity probabilities sum to 100.0%.
     const TILE_POOL = [
-      // Coordinates & Equals (6 * 3.5% = 21.0%)
       { sym: 'x',     cat: 'coord', prob: 3.5, hp: 55, hpG: 0.14, def: 0.16, defG: 0.018, atk: 6,  atkG: 0.12 },
       { sym: 'y',     cat: 'coord', prob: 3.5, hp: 55, hpG: 0.14, def: 0.16, defG: 0.018, atk: 6,  atkG: 0.12 },
       { sym: 'z',     cat: 'coord', prob: 3.5, hp: 58, hpG: 0.15, def: 0.17, defG: 0.019, atk: 8,  atkG: 0.14 },
@@ -518,7 +533,6 @@
       { sym: 'θ',     cat: 'coord', prob: 3.5, hp: 60, hpG: 0.16, def: 0.16, defG: 0.018, atk: 12, atkG: 0.16 },
       { sym: '=',     cat: 'coord', prob: 3.5, hp: 75, hpG: 0.18, def: 0.22, defG: 0.024, atk: 4,  atkG: 0.10 },
 
-      // Digits 0-9 (10 * 2.5% = 25.0%)
       { sym: '0',     cat: 'digit', prob: 2.5, hp: 55, hpG: 0.15, def: 0.16, defG: 0.018, atk: 7,  atkG: 0.14 },
       { sym: '1',     cat: 'digit', prob: 2.5, hp: 50, hpG: 0.14, def: 0.14, defG: 0.016, atk: 9,  atkG: 0.16 },
       { sym: '2',     cat: 'digit', prob: 2.5, hp: 52, hpG: 0.14, def: 0.15, defG: 0.017, atk: 9,  atkG: 0.16 },
@@ -530,14 +544,12 @@
       { sym: '8',     cat: 'digit', prob: 2.5, hp: 54, hpG: 0.15, def: 0.16, defG: 0.018, atk: 8,  atkG: 0.15 },
       { sym: '9',     cat: 'digit', prob: 2.5, hp: 50, hpG: 0.14, def: 0.14, defG: 0.016, atk: 10, atkG: 0.17 },
 
-      // Inequalities & Plus-Minus (5 * 2.5% = 12.5%)
       { sym: '<',     cat: 'coord', prob: 2.5, hp: 56, hpG: 0.16, def: 0.16, defG: 0.018, atk: 9,  atkG: 0.15 },
       { sym: '>',     cat: 'coord', prob: 2.5, hp: 56, hpG: 0.16, def: 0.16, defG: 0.018, atk: 10, atkG: 0.16 },
       { sym: '<=',    cat: 'coord', prob: 2.5, hp: 62, hpG: 0.17, def: 0.19, defG: 0.021, atk: 9,  atkG: 0.15 },
       { sym: '>=',    cat: 'coord', prob: 2.5, hp: 62, hpG: 0.17, def: 0.19, defG: 0.021, atk: 10, atkG: 0.16 },
       { sym: '±',     cat: 'op',    prob: 2.5, hp: 64, hpG: 0.17, def: 0.18, defG: 0.020, atk: 14, atkG: 0.18 },
 
-      // Arithmetic, Grouping & Factorial (7 * 2.2% = 15.4%)
       { sym: '+',     cat: 'op',    prob: 2.2, hp: 58, hpG: 0.16, def: 0.14, defG: 0.017, atk: 7,  atkG: 0.15 },
       { sym: '-',     cat: 'op',    prob: 2.2, hp: 54, hpG: 0.15, def: 0.12, defG: 0.016, atk: 9,  atkG: 0.17 },
       { sym: '*',     cat: 'op',    prob: 2.2, hp: 52, hpG: 0.15, def: 0.12, defG: 0.016, atk: 12, atkG: 0.18 },
@@ -546,7 +558,6 @@
       { sym: ')',     cat: 'op',    prob: 2.2, hp: 52, hpG: 0.16, def: 0.13, defG: 0.017, atk: 4,  atkG: 0.12 },
       { sym: '!',     cat: 'op',    prob: 2.2, hp: 60, hpG: 0.17, def: 0.16, defG: 0.018, atk: 21, atkG: 0.22 },
 
-      // Powers, Roots, Deltas & Constants (10 * 1.5% = 15.0%)
       { sym: '^',     cat: 'op',    prob: 1.5, hp: 75, hpG: 0.20, def: 0.24, defG: 0.026, atk: 18, atkG: 0.20 },
       { sym: '√',     cat: 'op',    prob: 1.5, hp: 85, hpG: 0.22, def: 0.26, defG: 0.028, atk: 16, atkG: 0.18 },
       { sym: '∛',     cat: 'op',    prob: 1.5, hp: 82, hpG: 0.21, def: 0.25, defG: 0.027, atk: 17, atkG: 0.19 },
@@ -558,7 +569,6 @@
       { sym: 'φ',     cat: 'op',    prob: 1.5, hp: 72, hpG: 0.19, def: 0.22, defG: 0.024, atk: 15, atkG: 0.18 },
       { sym: 'τ',     cat: 'op',    prob: 1.5, hp: 72, hpG: 0.19, def: 0.22, defG: 0.024, atk: 16, atkG: 0.19 },
 
-      // Time & Parameters (1.6% + 6 * 0.9% = 7.0%)
       { sym: 't',     cat: 'func',  prob: 1.6, hp: 45, hpG: 0.15, def: 0.06, defG: 0.014, atk: 26, atkG: 0.24 },
       { sym: 'n',     cat: 'digit', prob: 0.9, hp: 56, hpG: 0.15, def: 0.15, defG: 0.017, atk: 9,  atkG: 0.15 },
       { sym: 'm',     cat: 'digit', prob: 0.9, hp: 56, hpG: 0.15, def: 0.15, defG: 0.017, atk: 9,  atkG: 0.15 },
@@ -567,7 +577,6 @@
       { sym: 'c',     cat: 'digit', prob: 0.9, hp: 56, hpG: 0.15, def: 0.15, defG: 0.017, atk: 8,  atkG: 0.14 },
       { sym: 'k',     cat: 'digit', prob: 0.9, hp: 58, hpG: 0.16, def: 0.16, defG: 0.018, atk: 10, atkG: 0.15 },
 
-      // Trig & Special Functions (3 * 0.5% + 6 * 0.4% + 0.2% = 4.1%)
       { sym: 'sin',   cat: 'func',  prob: 0.5, hp: 64, hpG: 0.17, def: 0.18, defG: 0.020, atk: 16, atkG: 0.19 },
       { sym: 'cos',   cat: 'func',  prob: 0.5, hp: 64, hpG: 0.17, def: 0.18, defG: 0.020, atk: 16, atkG: 0.19 },
       { sym: 'tan',   cat: 'func',  prob: 0.5, hp: 58, hpG: 0.16, def: 0.14, defG: 0.016, atk: 20, atkG: 0.21 },
@@ -583,19 +592,19 @@
     const TILE_MAP = Object.fromEntries(TILE_POOL.map(t => [t.sym, t]));
     const TOTAL_TILE_WEIGHT = TILE_POOL.reduce((acc, t) => acc + t.prob, 0);
 
-    // 11 Enemies across 4 tiers
+    // 11 Enemies across 4 tiers with lower starting Wave 1 ATK
     const ENEMY_TYPES = [
-      { id: 'swarmer', name: 'Vector Swarmer',    tier: 'small',   shape: 'triangle', hp: 24,   hpG: 0.12, def: 0.00, defG: 0.004, atk: 8,  atkG: 0.10, kbRes: 0.05, speed: 3.1, radius: 0.36, color: '#ef4444', shards: 1, xp: 8 },
-      { id: 'skitter', name: 'Phase Skitterer',   tier: 'small',   shape: 'diamond',  hp: 28,   hpG: 0.13, def: 0.04, defG: 0.005, atk: 10, atkG: 0.11, kbRes: 0.15, speed: 3.6, radius: 0.34, color: '#f97316', shards: 1, xp: 10 },
-      { id: 'leech',   name: 'Tick Leech',        tier: 'small',   shape: 'circle',   hp: 18,   hpG: 0.11, def: 0.00, defG: 0.003, atk: 7,  atkG: 0.10, kbRes: 0.10, speed: 3.4, radius: 0.30, color: '#ec4899', shards: 1, xp: 9 },
-      { id: 'hopper',  name: 'Tangent Hopper',    tier: 'small',   shape: 'crescent', hp: 32,   hpG: 0.13, def: 0.06, defG: 0.005, atk: 12, atkG: 0.11, kbRes: 0.20, speed: 2.9, radius: 0.38, color: '#eab308', shards: 2, xp: 12 },
-      { id: 'wisp',    name: 'Null Wisp',         tier: 'small',   shape: 'cross',    hp: 22,   hpG: 0.12, def: 0.05, defG: 0.005, atk: 6,  atkG: 0.09, kbRes: 0.15, speed: 2.7, radius: 0.35, color: '#06b6d4', shards: 2, xp: 11 },
-      { id: 'charger', name: 'Secant Charger',    tier: 'medium',  shape: 'chevron',  hp: 85,   hpG: 0.15, def: 0.10, defG: 0.007, atk: 26, atkG: 0.13, kbRes: 0.35, speed: 2.6, radius: 0.54, color: '#dc2626', shards: 5, xp: 28 },
-      { id: 'sniper',  name: 'Asymptote Sniper',  tier: 'medium',  shape: 'ring',     hp: 65,   hpG: 0.14, def: 0.08, defG: 0.006, atk: 18, atkG: 0.12, kbRes: 0.30, speed: 2.0, radius: 0.50, color: '#8b5cf6', shards: 6, xp: 30 },
-      { id: 'brute',   name: 'Integrator Brute',  tier: 'medium',  shape: 'hexagon',  hp: 190,  hpG: 0.17, def: 0.22, defG: 0.009, atk: 24, atkG: 0.14, kbRes: 0.65, speed: 1.5, radius: 0.68, color: '#475569', shards: 8, xp: 40 },
-      { id: 'warden',  name: 'Matrix Warden',     tier: 'subboss', shape: 'cube',     hp: 520,  hpG: 0.19, def: 0.32, defG: 0.011, atk: 34, atkG: 0.15, kbRes: 0.78, speed: 1.4, radius: 0.92, color: '#1d4ed8', shards: 25, xp: 110 },
-      { id: 'weaver',  name: 'Divergence Weaver', tier: 'subboss', shape: 'star',     hp: 440,  hpG: 0.18, def: 0.24, defG: 0.010, atk: 38, atkG: 0.15, kbRes: 0.70, speed: 1.8, radius: 0.88, color: '#9333ea', shards: 25, xp: 110 },
-      { id: 'core',    name: 'Singularity Core',  tier: 'boss',    shape: 'prism',    hp: 1350, hpG: 0.22, def: 0.38, defG: 0.012, atk: 52, atkG: 0.16, kbRes: 0.90, speed: 1.2, radius: 1.25, color: '#be123c', shards: 60, xp: 280 }
+      { id: 'swarmer', name: 'Vector Swarmer',    tier: 'small',   shape: 'triangle', hp: 24,   hpG: 0.12, def: 0.00, defG: 0.004, atk: 3,  atkG: 0.11, kbRes: 0.05, speed: 3.0, radius: 0.36, color: '#ef4444', shards: 1, xp: 8 },
+      { id: 'skitter', name: 'Phase Skitterer',   tier: 'small',   shape: 'diamond',  hp: 28,   hpG: 0.13, def: 0.04, defG: 0.005, atk: 4,  atkG: 0.12, kbRes: 0.15, speed: 3.5, radius: 0.34, color: '#f97316', shards: 1, xp: 10 },
+      { id: 'leech',   name: 'Tick Leech',        tier: 'small',   shape: 'circle',   hp: 18,   hpG: 0.11, def: 0.00, defG: 0.003, atk: 3,  atkG: 0.11, kbRes: 0.10, speed: 3.3, radius: 0.30, color: '#ec4899', shards: 1, xp: 9 },
+      { id: 'hopper',  name: 'Tangent Hopper',    tier: 'small',   shape: 'crescent', hp: 32,   hpG: 0.13, def: 0.06, defG: 0.005, atk: 5,  atkG: 0.12, kbRes: 0.20, speed: 2.8, radius: 0.38, color: '#eab308', shards: 2, xp: 12 },
+      { id: 'wisp',    name: 'Null Wisp',         tier: 'small',   shape: 'cross',    hp: 22,   hpG: 0.12, def: 0.05, defG: 0.005, atk: 3,  atkG: 0.10, kbRes: 0.15, speed: 2.6, radius: 0.35, color: '#06b6d4', shards: 2, xp: 11 },
+      { id: 'charger', name: 'Secant Charger',    tier: 'medium',  shape: 'chevron',  hp: 85,   hpG: 0.15, def: 0.10, defG: 0.007, atk: 11, atkG: 0.14, kbRes: 0.35, speed: 2.5, radius: 0.54, color: '#dc2626', shards: 5, xp: 28 },
+      { id: 'sniper',  name: 'Asymptote Sniper',  tier: 'medium',  shape: 'ring',     hp: 65,   hpG: 0.14, def: 0.08, defG: 0.006, atk: 8,  atkG: 0.13, kbRes: 0.30, speed: 1.9, radius: 0.50, color: '#8b5cf6', shards: 6, xp: 30 },
+      { id: 'brute',   name: 'Integrator Brute',  tier: 'medium',  shape: 'hexagon',  hp: 190,  hpG: 0.17, def: 0.22, defG: 0.009, atk: 12, atkG: 0.15, kbRes: 0.65, speed: 1.45, radius: 0.68, color: '#475569', shards: 8, xp: 40 },
+      { id: 'warden',  name: 'Matrix Warden',     tier: 'subboss', shape: 'cube',     hp: 520,  hpG: 0.19, def: 0.32, defG: 0.011, atk: 15, atkG: 0.16, kbRes: 0.78, speed: 1.35, radius: 0.92, color: '#1d4ed8', shards: 25, xp: 110 },
+      { id: 'weaver',  name: 'Divergence Weaver', tier: 'subboss', shape: 'star',     hp: 440,  hpG: 0.18, def: 0.24, defG: 0.010, atk: 17, atkG: 0.16, kbRes: 0.70, speed: 1.75, radius: 0.88, color: '#9333ea', shards: 25, xp: 110 },
+      { id: 'core',    name: 'Singularity Core',  tier: 'boss',    shape: 'prism',    hp: 1350, hpG: 0.22, def: 0.38, defG: 0.012, atk: 24, atkG: 0.17, kbRes: 0.90, speed: 1.15, radius: 1.25, color: '#be123c', shards: 60, xp: 280 }
     ];
 
     // =========================================================================
@@ -606,7 +615,7 @@
       shards: 0,
       xp: 0,
       freeTenPulls: 2,
-      inventory: {}, // key: `${sym}_${rarity}` -> { sym, rarity, count, level }
+      inventory: {},
       selectedStackKey: null,
       categoryFilter: 'all',
       presets: [[], [], []],
@@ -868,13 +877,13 @@
 
       const slot = document.getElementById('singleCardSlot');
       slot.innerHTML = `
-        <div class="single-card-reveal w-full h-full rounded-3xl border-4 p-5 flex flex-col items-center justify-between shadow-2xl rarity-${card.rarity}">
+        <div class="single-card-reveal w-full h-full rounded-3xl border-4 p-4 sm:p-5 flex flex-col items-center justify-between shadow-2xl rarity-${card.rarity}">
           <div class="w-full flex items-center justify-between text-xs font-extrabold uppercase tracking-wider">
             <span>${rar.name}</span>
             <span class="font-math">Wt ${rar.weight} • +${Math.round(rar.boost * 100)}%</span>
           </div>
-          <div class="font-math font-black text-7xl sm:text-8xl my-auto drop-shadow-xs">${card.sym}</div>
-          <div class="w-full bg-white/75 rounded-2xl p-2.5 text-slate-800 border border-black/5">
+          <div class="font-math font-black text-6xl sm:text-8xl my-auto">${card.sym}</div>
+          <div class="w-full bg-white/80 rounded-2xl p-2 sm:p-2.5 text-slate-800 border border-black/5">
             <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
               ${base.cat.toUpperCase()} TILE • LV.1
             </div>
@@ -912,11 +921,11 @@
       revealState.cards.forEach((item) => {
         const rar = RARITIES[item.rarity];
         const card = document.createElement('div');
-        card.className = `relative p-3 rounded-2xl border-2 flex flex-col items-center justify-center text-center rarity-${item.rarity}`;
+        card.className = `relative p-2.5 sm:p-3 rounded-2xl border-2 flex flex-col items-center justify-center text-center rarity-${item.rarity}`;
         card.innerHTML = `
           ${item.wasBonusTrigger ? `<span class="absolute -top-2 px-1.5 py-0.2 rounded-full bg-amber-500 text-white text-[8px] font-extrabold">RARE+</span>` : ''}
           <span class="text-[9px] font-extrabold uppercase tracking-wider opacity-80">${rar.name}</span>
-          <span class="font-math font-extrabold text-2xl sm:text-3xl my-1">${item.sym}</span>
+          <span class="font-math font-extrabold text-xl sm:text-3xl my-0.5">${item.sym}</span>
           <span class="text-[10px] font-bold opacity-75">Wt ${rar.weight}</span>
         `;
         grid.appendChild(card);
@@ -1021,12 +1030,12 @@
       const footerStatus = document.getElementById('footerStatusText');
       if (totalTiles > 0) {
         enterBtn.disabled = false;
-        enterBtn.className = 'px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-white font-extrabold text-sm shadow-lg transition flex items-center gap-2 cursor-pointer';
+        enterBtn.className = 'px-4 sm:px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-lg transition flex items-center gap-1.5 shrink-0 cursor-pointer';
         enterLbl.textContent = 'ENTER ARENA';
         footerStatus.textContent = '• Ready for endless survival';
       } else {
         enterBtn.disabled = true;
-        enterBtn.className = 'px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-slate-300 text-slate-500 font-extrabold text-sm transition flex items-center gap-2 cursor-not-allowed';
+        enterBtn.className = 'px-4 sm:px-6 py-2.5 rounded-xl bg-slate-300 text-slate-500 font-extrabold text-xs sm:text-sm transition flex items-center gap-1.5 shrink-0 cursor-not-allowed';
         enterLbl.textContent = 'DRAFT TILES TO ENTER';
         footerStatus.textContent = '• Draft starter tiles on Summon page first';
       }
@@ -1057,13 +1066,13 @@
         const isSelected = state.selectedStackKey === key;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `p-2.5 rounded-2xl border-2 flex flex-col items-center justify-between transition cursor-pointer rarity-${s.rarity} ${isSelected ? 'ring-2 ring-blue-600 scale-[1.03]' : ''}`;
+        btn.className = `p-2 sm:p-2.5 rounded-2xl border-2 flex flex-col items-center justify-between transition cursor-pointer rarity-${s.rarity} ${isSelected ? 'ring-2 ring-blue-600 scale-[1.02]' : ''}`;
         btn.innerHTML = `
           <div class="w-full flex justify-between items-center text-[9px] font-extrabold">
             <span>Lv.${s.level}</span>
             <span class="px-1 rounded bg-black/10">×${s.count}</span>
           </div>
-          <div class="font-math font-extrabold text-xl my-1">${s.sym}</div>
+          <div class="font-math font-extrabold text-lg sm:text-xl my-0.5">${s.sym}</div>
           <div class="text-[8px] font-bold uppercase tracking-wider opacity-75">${RARITIES[s.rarity].name.slice(0, 4)}</div>
         `;
         btn.onclick = () => {
@@ -1094,17 +1103,17 @@
       const canUpgrade = state.xp >= xpCost && availFodder >= copyCost - 1e-6;
 
       box.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-2xl border-2 flex items-center justify-center font-math font-extrabold text-2xl rarity-${s.rarity}">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5">
+            <div class="w-11 h-11 rounded-2xl border-2 flex items-center justify-center font-math font-extrabold text-xl rarity-${s.rarity}">
               ${s.sym}
             </div>
             <div>
-              <div class="flex items-center gap-2">
-                <span class="font-extrabold text-sm text-slate-900">${rar.name} "${s.sym}"</span>
+              <div class="flex items-center gap-1.5">
+                <span class="font-extrabold text-xs sm:text-sm text-slate-900">${rar.name} "${s.sym}"</span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700">Lv.${s.level} → Lv.${s.level + 1}</span>
               </div>
-              <div class="font-math text-[11px] text-slate-600 mt-1">
+              <div class="font-math text-[10px] sm:text-[11px] text-slate-600 mt-0.5">
                 HP: <strong>${curStats.effHP.toFixed(0)}</strong>→${nextStats.effHP.toFixed(0)} |
                 DEF: <strong>${(curStats.effDEF * 100).toFixed(0)}%</strong>→${(nextStats.effDEF * 100).toFixed(0)}% |
                 ATK: <strong>${curStats.effATK.toFixed(0)}</strong>→${nextStats.effATK.toFixed(0)}
@@ -1113,7 +1122,7 @@
           </div>
 
           <div class="flex items-center gap-2 ml-auto">
-            <div class="text-right text-[11px] font-math">
+            <div class="text-right text-[10px] sm:text-[11px] font-math">
               <div class="${availFodder >= copyCost - 1e-6 ? 'text-emerald-700' : 'text-rose-600'} font-bold">
                 Fodder: ${availFodder.toFixed(2)} / ${copyCost}
               </div>
@@ -1123,7 +1132,7 @@
               ${slotted > 0 ? `<div class="text-[9px] text-amber-600">(${slotted} locked in presets)</div>` : ''}
             </div>
             <button id="upgradeSelectedTileBtn" type="button" ${canUpgrade ? '' : 'disabled'}
-              class="px-4 py-2.5 rounded-xl font-extrabold text-xs transition ${canUpgrade ? 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm cursor-pointer' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
+              class="px-3.5 py-2 rounded-xl font-extrabold text-xs transition ${canUpgrade ? 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm cursor-pointer' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
               Level Up
             </button>
           </div>
@@ -1203,10 +1212,9 @@
       }
 
       state.presets.forEach((tokens, idx) => {
-        const exprStr = tokens.join('');
         const isEditing = state.editingPresetIndex === idx;
         const card = document.createElement('div');
-        card.className = `p-4 rounded-2xl border-2 transition ${isEditing ? 'border-blue-500 bg-blue-50/40' : 'border-slate-200 bg-white'}`;
+        card.className = `p-3.5 sm:p-4 rounded-2xl border-2 transition ${isEditing ? 'border-blue-500 bg-blue-50/40' : 'border-slate-200 bg-white'}`;
 
         const valid = tokens.length > 0 && compileEquation(tokens) !== null;
         const ownedTokens = Object.entries(availablePerSym)
@@ -1232,7 +1240,7 @@
             </div>
           </div>
 
-          <div class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 font-math text-sm font-bold text-slate-900 flex flex-wrap items-center gap-1">
+          <div class="min-h-[36px] px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 font-math text-xs sm:text-sm font-bold text-slate-900 flex flex-wrap items-center gap-1">
             ${tokens.length > 0
               ? tokens.map(t => `<span class="px-1.5 py-0.5 rounded bg-white border border-slate-300">${t}</span>`).join('')
               : '<span class="text-slate-400 font-normal text-xs italic">Tap "Edit Tiles" to assemble from your owned pool</span>'}
@@ -1241,7 +1249,7 @@
           ${isEditing ? `
             <div class="mt-3 pt-3 border-t border-blue-200">
               <div class="text-[10px] font-bold uppercase text-blue-700 mb-1.5">Tap owned tiles to add to Slot [${idx + 1}]:</div>
-              <div class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto">
+              <div class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto">
                 ${ownedTokens.length > 0 ? ownedTokens.map(([sym, totalCnt]) => {
                   const usedInThis = tokens.filter(t => t === sym).length;
                   const rem = totalCnt - usedInThis;
@@ -1290,8 +1298,6 @@
     // =========================================================================
     // 6. GRAPHING CALCULATOR AST PARSER (COMPLEX a+bi, exp, SHORTHAND) & SAMPLER
     // =========================================================================
-    const MULTI_CHAR_SYMBOLS = ['floor', 'ceil', 'sin', 'cos', 'tan', 'abs', 'log', 'exp', 'mod', 'ln', '<=', '>='];
-
     const C = {
       add: (a, b) => [a[0] + b[0], a[1] + b[1]],
       sub: (a, b) => [a[0] - b[0], a[1] - b[1]],
@@ -1831,7 +1837,7 @@
 
       arena.wave = 1;
       arena.waveTimer = 0;
-      arena.spawnTimer = 0.5;
+      arena.spawnTimer = 0.6;
       arena.breatherTimer = 0;
 
       arena.enemies = [];
@@ -2039,7 +2045,7 @@
           </div>
           <div class="flex items-center justify-between text-[10px] mt-1">
             <span class="font-bold px-1.5 py-0.2 rounded ${eq.stats.isAttack ? 'bg-rose-100 text-rose-700' : 'bg-blue-100 text-blue-700'}">
-              ${eq.stats.isAttack ? `ATK ${eq.stats.atk.toFixed(0)}` : `DEF ${Math.round(eq.stats.defEff * 100)}%`}
+              ${eq.stats.isAttack ? `ATK ${eq.stats.atk.toFixed(0)} (Hit Wear)` : `DEF ${Math.round(eq.stats.defEff * 100)}%`}
               ${eq.stats.kbUnits > 0 ? ` • KB ${eq.stats.kbUnits.toFixed(1)}u` : ''}
             </span>
             <span class="font-math text-slate-500">${Math.ceil(eq.hp)}/${Math.ceil(eq.maxHp)}</span>
@@ -2121,7 +2127,7 @@
           stateClass = 'active:scale-95 cursor-pointer';
         }
 
-        btn.className = `px-2.5 py-1.5 rounded-xl border text-xs font-math font-bold flex items-center gap-1 transition rarity-${t.rarity} ${stateClass}`;
+        btn.className = `px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-xl border text-xs font-math font-bold flex items-center gap-1 transition rarity-${t.rarity} ${stateClass}`;
         btn.innerHTML = `<span>${t.sym}</span><span class="text-[9px] opacity-80">${badge}</span>`;
         if (t.state === 'ready') {
           btn.onclick = () => {
@@ -2150,7 +2156,7 @@
     function spawnEnemy(typeDef, overrideX = null, overrideY = null) {
       const w = arena.wave;
       const angle = Math.random() * Math.PI * 2;
-      const dist = 16 + Math.random() * 4;
+      const dist = 15 + Math.random() * 4;
       const x = overrideX !== null ? overrideX : arena.player.x + Math.cos(angle) * dist;
       const y = overrideY !== null ? overrideY : arena.player.y + Math.sin(angle) * dist;
 
@@ -2211,12 +2217,12 @@
         if (w >= 3) pool.push(ENEMY_TYPES[5], ENEMY_TYPES[6]);
         if (w >= 5) pool.push(ENEMY_TYPES[7]);
 
-        const batch = Math.min(6, 1 + Math.floor(w * 0.45));
+        const batch = Math.min(5, 1 + Math.floor(w * 0.4));
         for (let i = 0; i < batch; i++) {
           const pick = pool[Math.floor(Math.random() * pool.length)];
           spawnEnemy(pick);
         }
-        arena.spawnTimer = Math.max(0.75, 2.4 - w * 0.1);
+        arena.spawnTimer = Math.max(0.9, 2.6 - w * 0.1);
       }
     }
 
@@ -2232,6 +2238,7 @@
       const dt = rawDt * timeScale;
       arena.simTime += dt;
 
+      // Real-time (1.0x unscaled rawDt) tile cooldown recovery
       let trayNeedsRefresh = false;
       for (const t of arena.tiles) {
         if (t.state === 'cooldown') {
@@ -2262,6 +2269,7 @@
         p.y += arena.joy.dy * p.speed * dt;
       }
 
+      // Dynamic Attack curves update geometry; NO passive drain (wear only on enemy hits)
       for (let q = arena.activeEquations.length - 1; q >= 0; q--) {
         const eq = arena.activeEquations[q];
         if (eq.stats.isAttack) {
@@ -2269,13 +2277,6 @@
           const geom = sampleEquationGeometry(eq.compiled, eq.anchorX, eq.anchorY, localT);
           eq.segments = geom.segments;
           eq.fillCells = geom.fillCells;
-
-          const dischargeRate = (eq.maxHp / 12.0) * Math.max(0.25, 1 - eq.stats.defEff * 0.5);
-          eq.hp -= dischargeRate * dt;
-          if (eq.hp <= 0) {
-            removeEquation(eq.id, false);
-            continue;
-          }
         }
         for (const [eUid, cd] of eq.hitCooldowns.entries()) {
           if (cd - dt <= 0) eq.hitCooldowns.delete(eUid);
@@ -2306,13 +2307,13 @@
           moveX += -ny * perp;
           moveY += nx * perp;
         } else if (e.type.id === 'hopper') {
-          const burst = (Math.sin(e.aiTimer * 3.5) > 0.4) ? 2.1 : 0.35;
+          const burst = (Math.sin(e.aiTimer * 3.5) > 0.4) ? 2.0 : 0.35;
           moveX *= burst;
           moveY *= burst;
         } else if (e.type.id === 'charger') {
           if (e.aiTimer % 3.5 > 2.6) {
-            moveX *= 2.8;
-            moveY *= 2.8;
+            moveX *= 2.6;
+            moveY *= 2.6;
           }
         } else if (e.type.id === 'sniper') {
           if (distToPlayer < 7.5) {
@@ -2324,7 +2325,7 @@
             const axisX = Math.abs(dx) > Math.abs(dy) ? Math.sign(dx) : 0;
             const axisY = Math.abs(dx) <= Math.abs(dy) ? Math.sign(dy) : 0;
             arena.projectiles.push({
-              x: e.x, y: e.y, vx: axisX * 7.5, vy: axisY * 7.5,
+              x: e.x, y: e.y, vx: axisX * 7.2, vy: axisY * 7.2,
               atk: e.atk, radius: 0.22, life: 3.0, color: '#8b5cf6'
             });
           }
@@ -2336,13 +2337,13 @@
             for (let k = 0; k < 8; k++) {
               const a = (k / 8) * Math.PI * 2;
               arena.projectiles.push({
-                x: e.x, y: e.y, vx: Math.cos(a) * 5.5, vy: Math.sin(a) * 5.5,
+                x: e.x, y: e.y, vx: Math.cos(a) * 5.2, vy: Math.sin(a) * 5.2,
                 atk: e.atk * 0.7, radius: 0.2, life: 2.5, color: '#9333ea'
               });
             }
           }
         } else if (e.type.id === 'core') {
-          const pull = 1.35 * (1 - p.kbResist);
+          const pull = 1.25 * (1 - p.kbResist);
           p.x -= nx * pull * dt;
           p.y -= ny * pull * dt;
           if (e.aiTimer >= 2.6) {
@@ -2350,7 +2351,7 @@
             for (let k = 0; k < 12; k++) {
               const a = (k / 12) * Math.PI * 2 + arena.simTime;
               arena.projectiles.push({
-                x: e.x, y: e.y, vx: Math.cos(a) * 6.2, vy: Math.sin(a) * 6.2,
+                x: e.x, y: e.y, vx: Math.cos(a) * 5.8, vy: Math.sin(a) * 5.8,
                 atk: e.atk * 0.65, radius: 0.24, life: 3.0, color: '#be123c'
               });
             }
@@ -2385,7 +2386,8 @@
                 const dmg = eq.stats.atk * 0.72 * complexBonus * enemyMit;
                 e.hp -= dmg;
                 spawnFloatingText(e.x, e.y + 0.4, `-${Math.round(dmg)}`, eq.color);
-                eq.hp -= Math.max(1.2, e.atk * 0.14 * Math.max(0.10, 1 - eq.stats.defEff));
+                // Durability wear ONLY on enemy hit
+                eq.hp -= Math.max(1.2, dmg * 0.12 * Math.max(0.10, 1 - eq.stats.defEff));
                 if (eq.hp <= 0) removeEquation(eq.id, false);
               }
             }
@@ -2436,7 +2438,7 @@
 
               const dmgMult = Math.max(0.10, 1 - eq.stats.defEff);
               const leechBonus = e.type.id === 'leech' ? 1.8 : 1.0;
-              eq.hp -= e.atk * dmgMult * leechBonus * dt * 2.2;
+              eq.hp -= e.atk * dmgMult * leechBonus * dt * 2.0;
               if (eq.hp <= 0) removeEquation(eq.id, false);
             } else {
               if (!eq.hitCooldowns.has(e.uid)) {
@@ -2452,8 +2454,9 @@
                   e.y -= ny * pushDist;
                 }
 
+                // Durability wear ONLY on enemy hit
                 const wearMult = Math.max(0.10, 1 - eq.stats.defEff);
-                eq.hp -= Math.max(2.0, e.atk * 0.22 * wearMult);
+                eq.hp -= Math.max(1.5, dmg * 0.12 * wearMult);
                 if (eq.hp <= 0) removeEquation(eq.id, false);
               }
             }
@@ -2483,7 +2486,7 @@
             const taken = e.atk * pDmgMult;
             p.hp = Math.max(0, p.hp - taken);
             p.invuln = 0.6;
-            spawnFloatingText(p.x, p.y + 0.6, `-${Math.round(taken)}`, '#dc2626');
+            spawnFloatingText(p.x, p.y + 0.6, `-${Math.max(1, Math.round(taken))}`, '#dc2626');
             if (p.hp <= 0) {
               triggerGameOver(false);
               return;
@@ -2532,7 +2535,7 @@
             const taken = proj.atk * Math.max(0.10, 1 - p.def);
             p.hp = Math.max(0, p.hp - taken);
             p.invuln = 0.6;
-            spawnFloatingText(p.x, p.y + 0.6, `-${Math.round(taken)}`, '#dc2626');
+            spawnFloatingText(p.x, p.y + 0.6, `-${Math.max(1, Math.round(taken))}`, '#dc2626');
             if (p.hp <= 0) {
               triggerGameOver(false);
               return;
@@ -2585,7 +2588,7 @@
         phaseEl.className = 'text-[9px] font-bold text-rose-600';
       }
 
-      document.getElementById('hudPlayerDef').textContent = `(${Math.round(p.def * 100)}% DEF)`;
+      document.getElementById('hudPlayerDef').textContent = `(${Math.round(p.def * 100)}%)`;
       document.getElementById('hudHpText').textContent = `${Math.ceil(p.hp)}/${p.maxHp}`;
       document.getElementById('hudHpBar').style.width = `${(p.hp / p.maxHp) * 100}%`;
 
@@ -2623,25 +2626,37 @@
     }
 
     // =========================================================================
-    // 10. COORDINATE CANVAS RENDERER
+    // 10. COORDINATE CANVAS RENDERER (DPR + RESIZE OBSERVER)
     // =========================================================================
     const canvas = document.getElementById('arenaCanvas');
     const ctx = canvas.getContext('2d');
+    let viewWidth = window.innerWidth;
+    let viewHeight = window.innerHeight;
 
     function getPixelsPerUnit() {
-      return window.innerWidth < 640 ? 28 : 38;
+      return viewWidth < 640 ? 28 : 38;
     }
 
     function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      const parent = canvas.parentElement;
+      viewWidth = parent ? parent.clientWidth : window.innerWidth;
+      viewHeight = parent ? parent.clientHeight : window.innerHeight;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.max(1, Math.floor(viewWidth * dpr));
+      canvas.height = Math.max(1, Math.floor(viewHeight * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
+
     window.addEventListener('resize', resizeCanvas);
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(resizeCanvas);
+      ro.observe(document.body);
+    }
 
     function worldToScreen(wx, wy) {
       const ppu = getPixelsPerUnit();
-      const cx = canvas.width * (window.innerWidth < 768 ? 0.50 : 0.54);
-      const cy = canvas.height * 0.44;
+      const cx = viewWidth * (viewWidth < 768 ? 0.50 : 0.55);
+      const cy = viewHeight * 0.44;
       return {
         x: cx + (wx - arena.player.x) * ppu,
         y: cy - (wy - arena.player.y) * ppu
@@ -2650,8 +2665,8 @@
 
     function screenToWorld(sx, sy) {
       const ppu = getPixelsPerUnit();
-      const cx = canvas.width * (window.innerWidth < 768 ? 0.50 : 0.54);
-      const cy = canvas.height * 0.44;
+      const cx = viewWidth * (viewWidth < 768 ? 0.50 : 0.55);
+      const cy = viewHeight * 0.44;
       return {
         x: arena.player.x + (sx - cx) / ppu,
         y: arena.player.y - (sy - cy) / ppu
@@ -2659,8 +2674,8 @@
     }
 
     function renderArena() {
-      const w = canvas.width;
-      const h = canvas.height;
+      const w = viewWidth;
+      const h = viewHeight;
       const dark = arena.darkGrid;
       const ppu = getPixelsPerUnit();
 
@@ -2723,7 +2738,6 @@
       ctx.lineTo(w, worldOrigin.y);
       ctx.stroke();
 
-      // Active Plotted Curves & Shaded Inequality Zones
       for (const eq of arena.activeEquations) {
         ctx.save();
         const hpRatio = Math.max(0.25, eq.hp / eq.maxHp);
@@ -2767,7 +2781,6 @@
         ctx.restore();
       }
 
-      // Live Preview Ghost around Player (0, 0)
       const bTiles = getBuilderTiles();
       if (bTiles.length > 0) {
         const previewComp = compileEquation(bTiles.map(t => t.sym));
@@ -2797,7 +2810,6 @@
         }
       }
 
-      // Projectiles
       for (const proj of arena.projectiles) {
         const sp = worldToScreen(proj.x, proj.y);
         ctx.fillStyle = proj.color;
@@ -2806,7 +2818,6 @@
         ctx.fill();
       }
 
-      // Enemies
       for (const e of arena.enemies) {
         const sp = worldToScreen(e.x, e.y);
         const r = e.radius * ppu;
@@ -2849,7 +2860,6 @@
         ctx.restore();
       }
 
-      // Player Avatar
       const pScreen = worldToScreen(arena.player.x, arena.player.y);
       const pr = arena.player.radius * ppu;
       ctx.save();
@@ -2876,7 +2886,6 @@
       ctx.fillText('(0,0)', pScreen.x - 14, pScreen.y + pr + 13);
       ctx.restore();
 
-      // Particles & Floating Numbers
       for (const pt of arena.particles) {
         const sp = worldToScreen(pt.x, pt.y);
         ctx.fillStyle = pt.color;
@@ -2894,7 +2903,6 @@
         ctx.fillText(ft.text, sp.x - 10, sp.y);
       }
 
-      // Mobile Virtual Touch Joystick
       if (arena.joy.active) {
         ctx.save();
         ctx.strokeStyle = dark ? 'rgba(148, 163, 184, 0.45)' : 'rgba(30, 41, 59, 0.30)';
@@ -2933,6 +2941,8 @@
     // 11. DOM INITIALIZATION & EVENT WIRING
     // =========================================================================
     function initGameUI() {
+      resizeCanvas();
+
       document.getElementById('titleContinueBtn').onclick = () => showPage('summon');
       document.getElementById('titleFreshStartBtn').onclick = resetToFreshStart;
       document.getElementById('backToTitleBtn').onclick = () => showPage('title');
@@ -2967,8 +2977,8 @@
           state.categoryFilter = btn.dataset.cat;
           document.querySelectorAll('.cat-btn').forEach(b => {
             b.className = b === btn
-              ? 'cat-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#1B2A4A] text-white cursor-pointer'
-              : 'cat-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 cursor-pointer';
+              ? 'cat-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-[#1B2A4A] text-white cursor-pointer'
+              : 'cat-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 cursor-pointer';
           });
           renderInventoryGrid();
         };
